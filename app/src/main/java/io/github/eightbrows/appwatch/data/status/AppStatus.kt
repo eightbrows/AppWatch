@@ -53,8 +53,7 @@ object AppStatusRules {
     /**
      * 記録（app_current の全行）と管理者の設定から、確認状態の画面の行を作る。
      * - 端末にあるアプリはすべて
-     * - 端末にないアプリは、確認状態（未確認以外）・管理者メモ・事前登録のどれかが残っているもの、
-     *   または入れてすぐ消したアプリ（未確認のままでも「削除したアプリ」に出す）
+     * - 記録のある端末にないアプリ（削除した・入れてすぐ消した）は、確認状態に関係なく全部
      * - 事前登録だけで一度も入っていないアプリも出す（名前は仮のアプリ名、なければパッケージ名）
      */
     fun buildEntries(
@@ -62,11 +61,7 @@ object AppStatusRules {
         policies: Map<String, PolicyState>,
         selfPackageName: String,
     ): List<AppStatusEntry> {
-        val fromTracked = tracked.mapNotNull { app ->
-            val policy = policies[app.packageName]
-            if (!app.isPresent && !policy.hasSomething() && !app.quickRemoved) return@mapNotNull null
-            entryOf(app, policy, selfPackageName)
-        }
+        val fromTracked = tracked.map { app -> entryOf(app, policies[app.packageName], selfPackageName) }
         val trackedPackages = tracked.mapTo(HashSet()) { it.packageName }
         val policyOnly = policies.values
             .filter { it.packageName !in trackedPackages && it.hasSomething() }

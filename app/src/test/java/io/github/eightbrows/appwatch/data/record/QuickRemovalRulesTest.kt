@@ -174,4 +174,18 @@ class QuickRemovalRulesTest {
         val inSql = Regex("'([A-Z_]+)'").findAll(EventTypeSql.DEVICE_CHANGES).map { it.groupValues[1] }.toSet()
         assertEquals(HistoryRules.deviceChangeTypes.map { it.name }.toSet(), inSql)
     }
+
+    @Test
+    fun 開発版だけ本アプリのテスト用パッケージを除く() {
+        val testPackage = "$self.test"
+        assertEquals(setOf(testPackage), QuickRemovalRules.ignoredPackages(self, isDebug = true))
+        assertTrue(QuickRemovalRules.ignoredPackages(self, isDebug = false).isEmpty())
+        val ignored = QuickRemovalRules.ignoredPackages(self, isDebug = true)
+        // A：開発版では拾わない。正式版（除くものなし）では拾う
+        assertEquals(listOf("quick.app"), QuickRemovalRules.candidatesFromChanged(changed(testPackage, "quick.app"), emptySet(), emptyMap(), self, 0, ignored))
+        assertEquals(listOf(testPackage, "quick.app"), QuickRemovalRules.candidatesFromChanged(changed(testPackage, "quick.app"), emptySet(), emptyMap(), self, 0))
+        // B：同じ
+        assertFalse(QuickRemovalRules.shouldRecordRemoval(testPackage, null, self, emptyList(), ignored))
+        assertTrue(QuickRemovalRules.shouldRecordRemoval(testPackage, null, self, emptyList()))
+    }
 }

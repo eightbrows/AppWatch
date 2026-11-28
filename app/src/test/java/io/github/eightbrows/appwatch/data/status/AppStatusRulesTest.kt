@@ -181,7 +181,7 @@ class AppStatusRulesTest {
     // ---- 一覧の行 ----
 
     @Test
-    fun 端末にないアプリは設定が残っているものだけ出す() {
+    fun 削除したアプリは確認状態に関係なく全部出し_事前登録だけは設定のあるものだけ出す() {
         fun tracked(pkg: String, present: Boolean) = TrackedApp(
             packageName = pkg, name = pkg, versionName = "1", versionCode = 1, kind = AppKind.USER_INSTALLED,
             source = InstallSource.GOOGLE_PLAY, installerPackage = null, initiatingPackage = null, isEnabled = true,
@@ -205,13 +205,23 @@ class AppStatusRulesTest {
                 policy("gone_memo", memo = "メモ"),
                 policy("gone_unconfirmed_policy"),
                 policy("pre_only", ReviewStatus.CAUTION, pre = true),
+                // 一度も入っていないアプリで、設定が何も残っていないもの（事前登録を解除した後など）は出さない
+                policy("never_installed_plain"),
             ).associateBy { it.packageName },
             selfPackageName = "self",
         )
+        // 未確認のまま削除したアプリ（gone_plain・gone_unconfirmed_policy）も「削除した」に出す
         assertEquals(
-            setOf("present", "gone_caution", "gone_memo", "pre_only"),
+            setOf("present", "gone_plain", "gone_caution", "gone_memo", "gone_unconfirmed_policy", "pre_only"),
             entries.map { it.packageName }.toSet(),
         )
+        // 絞り込みの画面の「削除した」の件数と、初期値の絞り込みで一覧に出る削除したアプリの数が同じ
+        val counts = StatusFilter.counts(entries)
+        val shownRemoved = AppStatusRules.visible(entries, StatusFilter.DEFAULT_ENABLED, "")
+            .count { !it.isPresent && !StatusFilter.isPreRegisteredOnly(it) }
+        assertEquals(4, counts.getValue(FilterItem.ABSENT_REMOVED))
+        assertEquals(counts.getValue(FilterItem.ABSENT_REMOVED), shownRemoved)
+        assertEquals(counts.getValue(FilterItem.ABSENT_REMOVED) + counts.getValue(FilterItem.ABSENT_PRE_REGISTERED), counts.getValue(FilterItem.DEVICE_ABSENT))
         val preOnly = entries.first { it.packageName == "pre_only" }
         assertEquals("仮の名前", preOnly.name)
         assertFalse(preOnly.isPresent)

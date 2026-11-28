@@ -59,12 +59,14 @@ object QuickRemovalRules {
         previous: Map<String, TrackedApp>,
         selfPackageName: String,
         windowFrom: Long,
+        ignored: Set<String> = emptySet(),
     ): List<String> = changed.changedNames
         .filter { name ->
             val before = previous[name]
             name !in changed.onDevice &&
                 name !in scannedNow &&
                 name != selfPackageName &&
+                name !in ignored &&
                 !isLibraryPackage(name, changed.libraries) &&
                 before?.isPresent != true &&
                 !(before != null && before.quickRemoved && (before.removedAt ?: Long.MIN_VALUE) >= windowFrom)
@@ -87,8 +89,10 @@ object QuickRemovalRules {
         previous: TrackedApp?,
         selfPackageName: String,
         libraries: List<StaticLibrary>,
+        ignored: Set<String> = emptySet(),
     ): Boolean = packageName.isNotBlank() &&
         packageName != selfPackageName &&
+        packageName !in ignored &&
         !isLibraryPackage(packageName, libraries) &&
         previous?.isPresent != true
 
@@ -142,6 +146,13 @@ object QuickRemovalRules {
         occurredAt = removedAt,
         occurredFrom = removedFrom,
     )
+
+    /**
+     * 拾わないパッケージ。開発版では、本アプリの端末上のテストで入れて消すテスト用パッケージ（本アプリの名前 + ".test"）を除く。
+     * 正式版では何も除かない。
+     */
+    fun ignoredPackages(selfPackageName: String, isDebug: Boolean): Set<String> =
+        if (isDebug) setOf("$selfPackageName.test") else emptySet()
 
     /** チェックで一度も見ていない（版・署名・入手元などが分からない）行か。 */
     fun isUnknownApp(app: TrackedApp): Boolean = app.quickRemoved && app.firstInstallTime == 0L && app.signerSha256.isEmpty()

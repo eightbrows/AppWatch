@@ -69,6 +69,8 @@ class RecordRepository(
     private val clock: () -> Long = System::currentTimeMillis,
     private val zone: () -> ZoneId = ZoneId::systemDefault,
     private val newId: () -> String = { UUID.randomUUID().toString() },
+    /** 入れてすぐ消したアプリとして拾わないパッケージ（開発版のテスト用パッケージ。[QuickRemovalRules.ignoredPackages]） */
+    private val ignoredQuickPackages: Set<String> = emptySet(),
 ) : CheckRecorder {
 
     private val datasetDao = db.datasetDao()
@@ -166,6 +168,7 @@ class RecordRepository(
             previous = previousByPackage,
             selfPackageName = selfPackageName,
             windowFrom = from,
+            ignored = ignoredQuickPackages,
         )
         if (names.isEmpty()) return emptyList()
         val rows = names.map { QuickRemovalRules.quickRemovedRow(it, previousByPackage[it], removedAt = now, removedFrom = from, now = now) }
@@ -186,7 +189,9 @@ class RecordRepository(
         return db.withTransaction {
             if (recordDao.baselineCount(datasetId) == 0) return@withTransaction false
             val before = recordDao.getCurrent(datasetId).firstOrNull { it.packageName == packageName }?.toTracked()
-            if (!QuickRemovalRules.shouldRecordRemoval(packageName, before, selfPackageName, libraries)) return@withTransaction false
+            if (!QuickRemovalRules.shouldRecordRemoval(packageName, before, selfPackageName, libraries, ignoredQuickPackages)) {
+                return@withTransaction false
+            }
             val row = QuickRemovalRules.quickRemovedRow(packageName, before, removedAt = at, removedFrom = null, now = at)
             recordDao.upsertCurrent(listOf(row.toCurrentEntity(datasetId)))
             recordDao.insertEvents(listOf(QuickRemovalRules.quickRemovedChange(row, removedAt = at, removedFrom = null).toEntity(datasetId)))

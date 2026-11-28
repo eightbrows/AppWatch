@@ -20,6 +20,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -157,8 +161,16 @@ data class HealthCheckState(
  * 設定メニューからもトップからも開く同じ画面で、「管理者用」の印は出さない。下部にアプリのバージョンを出す。
  */
 @Composable
-fun HealthCheckScreen(state: HealthCheckState, onBack: () -> Unit) {
+fun HealthCheckScreen(
+    state: HealthCheckState,
+    onBack: () -> Unit,
+    /** 未使用アプリの一時停止の設定画面で、どのスイッチを切り替えるかの案内（設定メニューと同じ） */
+    unusedAppHint: String = "",
+    onOpenBatterySettings: () -> Unit = {},
+    onOpenUnusedAppSettings: () -> Unit = {},
+) {
     val colors = AppWatchTheme.colors
+    var showUnusedGuide by remember { mutableStateOf(false) }
     AdminPage(title = stringResource(R.string.settings_health_check), onBack = onBack, showAdminBadge = false) {
         // 全体の結果
         Text(
@@ -173,11 +185,24 @@ fun HealthCheckScreen(state: HealthCheckState, onBack: () -> Unit) {
         )
 
         SectionLabel(stringResource(R.string.health_section_settings))
+        // 「未設定」の行は、設定メニューの「権限」の行と同じ見た目・同じ処理で、押すと Android の設定画面を開く。設定済みの行は押せない
         Card {
-            StatusRow(stringResource(R.string.perm_battery), state.batteryOptimizationExcluded)
+            PermissionRow(
+                title = stringResource(R.string.perm_battery),
+                description = stringResource(R.string.perm_battery_desc),
+                ok = state.batteryOptimizationExcluded,
+                okText = stringResource(R.string.state_configured),
+                onClick = if (state.batteryOptimizationExcluded) null else onOpenBatterySettings,
+            )
             if (state.showsUnusedAppRestrictions) {
                 Divider()
-                StatusRow(stringResource(R.string.perm_unused), state.unusedAppRestrictionsExcluded)
+                PermissionRow(
+                    title = stringResource(R.string.perm_unused),
+                    description = stringResource(R.string.perm_unused_desc),
+                    ok = state.unusedAppRestrictionsExcluded,
+                    okText = stringResource(R.string.state_configured),
+                    onClick = if (state.unusedAppRestrictionsExcluded) null else ({ showUnusedGuide = true }),
+                )
             }
         }
 
@@ -214,6 +239,16 @@ fun HealthCheckScreen(state: HealthCheckState, onBack: () -> Unit) {
                 color = colors.onWarningContainer,
             )
         }
+        if (showUnusedGuide) {
+            UnusedAppGuideDialog(
+                hint = unusedAppHint,
+                onOpen = {
+                    showUnusedGuide = false
+                    onOpenUnusedAppSettings()
+                },
+                onDismiss = { showUnusedGuide = false },
+            )
+        }
         Text(
             text = stringResource(R.string.health_version, state.versionName),
             style = MaterialTheme.typography.bodySmall,
@@ -224,17 +259,6 @@ fun HealthCheckScreen(state: HealthCheckState, onBack: () -> Unit) {
                 .padding(top = 12.dp, bottom = 8.dp),
         )
     }
-}
-
-@Composable
-private fun StatusRow(label: String, ok: Boolean) {
-    val colors = AppWatchTheme.colors
-    InfoRow(
-        label = label,
-        value = stringResource(if (ok) R.string.state_configured else R.string.state_not_configured),
-        valueColor = if (ok) colors.ok else colors.warning,
-        bold = true,
-    )
 }
 
 // ---- ライセンス ----

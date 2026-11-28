@@ -122,6 +122,7 @@ fun SettingsMenuRoute(
 /** 動作チェック（値を集めて HealthCheckScreen に渡す）。 */
 @Composable
 fun HealthCheckRoute(controller: SettingsController, resumeCount: Int, onBack: () -> Unit) {
+    val context = LocalContext.current
     val interval by controller.checkInterval.collectAsState(initial = CheckInterval.DEFAULT)
     val (input, checksInLast7Days) = rememberHealth(controller, resumeCount)
     val result = HealthCheck.evaluate(input)
@@ -139,6 +140,10 @@ fun HealthCheckRoute(controller: SettingsController, resumeCount: Int, onBack: (
             versionName = BuildConfig.VERSION_NAME,
         ),
         onBack = onBack,
+        // 「未設定」の行から、設定メニューの「権限」と同じ設定画面を開く
+        unusedAppHint = stringResource(controller.unusedAppRestrictionsHint),
+        onOpenBatterySettings = { context.startSafely(controller.batteryOptimizationIntent()) },
+        onOpenUnusedAppSettings = { context.startSafely(controller.unusedAppRestrictionsIntent()) },
     )
 }
 

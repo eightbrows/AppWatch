@@ -381,7 +381,7 @@ class RecordRepositoryInstrumentedTest {
     }
 
     @Test
-    fun removedAppWithPolicy_staysInStatusList_asAbsent() = runBlocking {
+    fun removedApps_stayInStatusList_asAbsent_whateverTheStatus() = runBlocking {
         val repo = repository()
         repo.record(listOf(clean("keep"), clean("gone_caution"), clean("gone_plain")), now)
         repo.applyOperation(listOf(PolicyEdit("gone_caution", status = ReviewStatus.CAUTION)))
@@ -389,9 +389,12 @@ class RecordRepositoryInstrumentedTest {
         repo.record(listOf(clean("keep")), now)
 
         val entries = repo.observeStatusEntries().first().associateBy { it.packageName }
-        assertEquals(setOf("keep", "gone_caution"), entries.keys)
+        // 削除したアプリは、確認状態に関係なく（未確認のままでも）残る
+        assertEquals(setOf("keep", "gone_caution", "gone_plain"), entries.keys)
         assertFalse(entries.getValue("gone_caution").isPresent)
         assertEquals(now, entries.getValue("gone_caution").removedAt)
+        assertFalse(entries.getValue("gone_plain").isPresent)
+        assertEquals(ReviewStatus.UNCONFIRMED, entries.getValue("gone_plain").status)
     }
 
     // ---- 注意アプリの事前登録（ステップ8） ----

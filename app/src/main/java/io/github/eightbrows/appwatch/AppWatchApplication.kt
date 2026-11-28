@@ -8,6 +8,7 @@ import io.github.eightbrows.appwatch.data.apps.PackageScanner
 import io.github.eightbrows.appwatch.data.apps.ChangedPackagesReader
 import io.github.eightbrows.appwatch.data.db.AppWatchDatabase
 import io.github.eightbrows.appwatch.data.record.CheckRunner
+import io.github.eightbrows.appwatch.data.record.QuickRemovalRules
 import io.github.eightbrows.appwatch.data.record.DeviceEnvironment
 import io.github.eightbrows.appwatch.data.record.RecordOutcome
 import io.github.eightbrows.appwatch.data.record.RecordRepository
@@ -48,7 +49,13 @@ class AppWatchApplication : Application() {
     }
 
     val recordRepository: RecordRepository by lazy {
-        RecordRepository(db = database, environment = deviceEnvironment, selfPackageName = packageName)
+        RecordRepository(
+            db = database,
+            environment = deviceEnvironment,
+            selfPackageName = packageName,
+            // 開発版だけ、端末上のテストのテスト用パッケージを「入れてすぐ消した」から除く
+            ignoredQuickPackages = QuickRemovalRules.ignoredPackages(packageName, BuildConfig.DEBUG),
+        )
     }
 
     /** 書き出し・取り込み・復元（仕様書 7章）。 */

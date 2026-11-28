@@ -318,19 +318,13 @@ fun SettingsMenuScreen(
             },
         )
 
-        MenuDialog.UNUSED_GUIDE -> AlertDialog(
-            onDismissRequest = { dialog = MenuDialog.NONE },
-            title = { Text(stringResource(R.string.perm_unused)) },
-            text = { Text(unusedAppHint, style = MaterialTheme.typography.bodyLarge) },
-            confirmButton = {
-                TextButton(onClick = {
-                    dialog = MenuDialog.NONE
-                    actions.onOpenUnusedAppSettings()
-                }) { Text(stringResource(R.string.unused_dialog_open)) }
+        MenuDialog.UNUSED_GUIDE -> UnusedAppGuideDialog(
+            hint = unusedAppHint,
+            onOpen = {
+                dialog = MenuDialog.NONE
+                actions.onOpenUnusedAppSettings()
             },
-            dismissButton = {
-                TextButton(onClick = { dialog = MenuDialog.NONE }) { Text(stringResource(R.string.dialog_cancel)) }
-            },
+            onDismiss = { dialog = MenuDialog.NONE },
         )
 
         MenuDialog.NONE -> Unit
@@ -466,8 +460,27 @@ private fun ToggleRow(title: String, description: String, toggle: @Composable ()
     }
 }
 
+/**
+ * 未使用アプリの一時停止の設定画面を開く前の案内（どのスイッチを切り替えるか）。
+ * 設定メニューの「権限」と、動作チェックの画面で同じものを使う。
+ */
 @Composable
-private fun PermissionRow(
+internal fun UnusedAppGuideDialog(hint: String, onOpen: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.perm_unused)) },
+        text = { Text(hint, style = MaterialTheme.typography.bodyLarge) },
+        confirmButton = { TextButton(onClick = onOpen) { Text(stringResource(R.string.unused_dialog_open)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.dialog_cancel)) } },
+    )
+}
+
+/**
+ * 権限・設定の1行（状態の文字。[onClick] があれば押せる見た目で、押すと Android の設定画面などを開く）。
+ * 設定メニューの「権限」と、動作チェックの画面で同じものを使う。
+ */
+@Composable
+internal fun PermissionRow(
     title: String,
     description: String,
     ok: Boolean,
