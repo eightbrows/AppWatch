@@ -135,14 +135,24 @@ object AppStatusRules {
     fun matchesQuery(entry: AppStatusEntry, query: String, selfName: String? = null): Boolean =
         AppSearch.matches(entry.name, entry.packageName, query, extraName = selfName.takeIf { entry.isSelf })
 
-    /** 並び：要注意 → 未確認 → 問題なし、同じ中はアプリ名の順。 */
+    /**
+     * 並び：要注意 → 未確認 → 問題なし。同じ確認状態の中は、導入済で有効 → 導入済で無効 → 未導入
+     * （削除した・すぐ消された・事前登録だけ）の順で、それぞれの中はアプリ名の順。
+     */
     val ORDER: Comparator<AppStatusEntry> = compareBy<AppStatusEntry> {
         when (it.status) {
             ReviewStatus.CAUTION -> 0
             ReviewStatus.UNCONFIRMED -> 1
             ReviewStatus.OK -> 2
         }
-    }.thenBy(String.CASE_INSENSITIVE_ORDER) { it.name }.thenBy { it.packageName }
+    }.thenBy { presenceRank(it) }.thenBy(String.CASE_INSENSITIVE_ORDER) { it.name }.thenBy { it.packageName }
+
+    /** 組の中の段：0 導入済で有効、1 導入済で無効、2 未導入。 */
+    fun presenceRank(entry: AppStatusEntry): Int = when {
+        !entry.isPresent -> 2
+        !entry.isEnabled -> 1
+        else -> 0
+    }
 
     /**
      * 一覧の見出しの組：要注意 → 未確認 → 問題なし。組の中は [visible] の順のまま。0件の組は入れない。

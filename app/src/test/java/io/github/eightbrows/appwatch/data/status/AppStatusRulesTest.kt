@@ -154,6 +154,42 @@ class AppStatusRulesTest {
         assertEquals(listOf("5", "4", "3", "2", "1"), AppStatusRules.visible(entries, all, "").map { it.packageName })
     }
 
+    @Test
+    fun 組の中は有効_無効_未導入の順でそれぞれの中は名前の順() {
+        val entries = listOf(
+            entry("gone_b", name = "b", present = false),
+            entry("off_c", name = "C", enabled = false),
+            entry("on_d", name = "d"),
+            entry("pre_a", name = "a", kind = null, source = null, present = false, preRegistered = true),
+            entry("off_a", name = "a", enabled = false),
+            entry("quick_c", name = "c", present = false).copy(quickRemoved = true),
+            entry("on_b", name = "B"),
+            entry("gone_off_a0", name = "a0", present = false, enabled = false), // 未導入は有効・無効に関係なく未導入の段
+            entry("ok_gone", name = "a", status = ReviewStatus.OK, present = false),
+            entry("ok_on", name = "z", status = ReviewStatus.OK),
+            entry("caution_gone", name = "a", status = ReviewStatus.CAUTION, present = false),
+            entry("caution_off", name = "b", status = ReviewStatus.CAUTION, enabled = false),
+            entry("caution_on", name = "c", status = ReviewStatus.CAUTION),
+        )
+        val visible = AppStatusRules.visible(entries, all, "")
+        val sections = AppStatusRules.sections(visible).associate { it.first to it.second.map { e -> e.packageName } }
+        assertEquals(listOf("caution_on", "caution_off", "caution_gone"), sections[ReviewStatus.CAUTION])
+        assertEquals(
+            listOf("on_b", "on_d", "off_a", "off_c", "pre_a", "gone_off_a0", "gone_b", "quick_c"),
+            sections[ReviewStatus.UNCONFIRMED],
+        )
+        assertEquals(listOf("ok_on", "ok_gone"), sections[ReviewStatus.OK])
+        // 件数（見出し）は並びで変わらない
+        assertEquals(entries.size, visible.size)
+        // 検索・絞り込みの後も同じ順（未導入だけ外すと、有効 → 無効のまま）
+        assertEquals(
+            listOf("on_b", "on_d", "off_a", "off_c"),
+            AppStatusRules.sections(AppStatusRules.visible(entries, all - FilterItem.DEVICE_ABSENT, ""))
+                .first { it.first == ReviewStatus.UNCONFIRMED }.second.map { it.packageName },
+        )
+        assertEquals(listOf("caution_gone"), AppStatusRules.visible(entries, all, "caution_g").map { it.packageName })
+    }
+
     // ---- まとめて「問題なし」 ----
 
     @Test
@@ -240,7 +276,8 @@ class AppStatusRulesTest {
         val visible = AppStatusRules.visible(entries, all, "")
         val sections = AppStatusRules.sections(visible)
         assertEquals(listOf(ReviewStatus.CAUTION, ReviewStatus.UNCONFIRMED, ReviewStatus.OK), sections.map { it.first })
-        assertEquals(listOf("a_caution", "c_caution"), sections[0].second.map { it.packageName })
+        // 未導入（a_caution）は、名前が前でも導入済の後
+        assertEquals(listOf("c_caution", "a_caution"), sections[0].second.map { it.packageName })
         assertEquals(listOf("a_ok", "b_ok"), sections[2].second.map { it.packageName })
         // 3つの合計は「表示 n件」と同じ
         assertEquals(visible.size, sections.sumOf { it.second.size })
