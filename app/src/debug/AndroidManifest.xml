@@ -26,6 +26,20 @@
             android:name=".data.transfer.DebugExportReceiver"
             android:exported="true"
             android:permission="android.permission.DUMP" />
+
+        <!-- 【ステップ34の試し】アプリの削除の知らせを受け取ってログに出す（記録には残さない）。
+             FULLY_REMOVED はマニフェストで受け取れる例外。ADDED・REMOVED・REPLACED は比べるために書いた（届かないはず） -->
+        <receiver
+            android:name=".data.apps.DebugPackageRemovedReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.PACKAGE_FULLY_REMOVED" />
+                <action android:name="android.intent.action.PACKAGE_REMOVED" />
+                <action android:name="android.intent.action.PACKAGE_ADDED" />
+                <action android:name="android.intent.action.PACKAGE_REPLACED" />
+                <data android:scheme="package" />
+            </intent-filter>
+        </receiver>
     </application>
 
 </manifest>
