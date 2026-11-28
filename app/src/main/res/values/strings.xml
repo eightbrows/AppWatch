@@ -20,6 +20,9 @@
     </plurals>
     <!-- 「22:47 · today」の間で折り返さない（何日前だけが次の行に行かないように） -->
     <string name="date_with_ago">%1$s\u00A0·\u00A0%2$s</string>
+    <!-- 時刻の幅（入れてすぐ消したアプリ）。2つ目は同じ日なら時刻だけ -->
+    <string name="date_range">%1$s – %2$s</string>
+    <string name="format_time_only">H:mm</string>
     <plurals name="count_apps">
         <item quantity="one">%1$d app</item>
         <item quantity="other">%1$d apps</item>
@@ -409,6 +412,8 @@
     <string name="format_version">v%1$s</string>
     <string name="status_row_source_date">%1$s · %2$s</string>
     <string name="status_row_removed">Not installed (removed %1$s)</string>
+    <string name="status_row_quick_removed_range">Not installed (removed between %1$s)</string>
+    <string name="status_badge_quick_removed">Quickly removed</string>
     <string name="status_row_not_installed">Not installed</string>
     <string name="status_row_memo">Note: %1$s</string>
     <string name="status_reinstalled_at">Found again %1$s</string>
@@ -472,6 +477,9 @@
     <string name="history_disabled">Disabled</string>
     <string name="history_signature_changed">Signature changed</string>
     <string name="history_reset">Records reset</string>
+    <string name="history_quick_removed">Installed and removed between checks</string>
+    <string name="history_other_change">Other change</string>
+    <string name="detail_info_unknown">Version, source and signature are unknown (it was installed and removed between checks).</string>
     <string name="history_status_set">Set to \"%1$s\"</string>
     <string name="history_status_signature">Set back to \"%1$s\" because the signature changed</string>
     <string name="history_status_undo">Undone: \"%1$s\" → \"%2$s\"</string>
@@ -580,6 +588,8 @@
     <string name="history_type_disabled">Disabled</string>
     <string name="history_type_signature">Signature changed</string>
     <string name="history_type_reset">Reset</string>
+    <string name="history_type_quick_removed">Installed &amp; removed</string>
+    <string name="history_quick_range">Between %1$s</string>
 
     <!-- データの切り替え・閲覧中（仕様書 7章、13_app_status_viewing.png） -->
     <string name="data_this_device">This device</string>
@@ -620,13 +630,17 @@
     <!-- 取り込みの選択（11_import_choice.png） -->
     <string name="import_error_title">Can\'t import the file</string>
     <string name="import_error_not_appwatch">This isn\'t an AppWatch file</string>
-    <string name="import_error_too_new">This file was exported by a newer version. Please update the app.</string>
     <string name="import_error_cannot_open">Couldn\'t open the file</string>
     <string name="import_error_close">Close</string>
     <string name="import_title">Import data</string>
     <string name="import_info_device">Model: %1$s · %2$s</string>
     <string name="import_info_exported">Exported: %1$s</string>
     <string name="import_info_counts">Apps: %1$d · Caution: %2$d</string>
+    <string name="import_info_newer_version">This file was made by a newer version of the app. Some information is not shown.</string>
+    <plurals name="import_info_skipped">
+        <item quantity="one">Skipped information this app does not know: %1$d item</item>
+        <item quantity="other">Skipped information this app does not know: %1$d items</item>
+    </plurals>
     <string name="import_name_label">Device name (shown on this device)</string>
     <string name="import_view_only">View only</string>
     <string name="import_view_only_desc">Adds it to \"Imported data\". This device\'s records don\'t change. Data imported earlier from the same device is replaced.</string>

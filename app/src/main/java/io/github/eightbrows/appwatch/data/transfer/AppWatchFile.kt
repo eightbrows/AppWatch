@@ -77,8 +77,13 @@ data class AppWatchFile(
         /** 形式の名前（ファイルの先頭の "format"）。 */
         const val FORMAT_NAME = "appwatch"
 
-        /** このアプリが書き出す形式の版。形式を変えたら1つ増やし、古い版の変換を FileMigrations に足す。 */
-        const val CURRENT_VERSION = 1
+        /**
+         * このアプリが書き出す形式の版。形式を変えたら1つ増やし、古い版の変換を FileMigrations に足す。
+         * - 1：最初の正式版（20261116-R04）
+         * - 2：入れてすぐ消したアプリ（app_current の quick_removed・removed_from、app_event の occurred_from と種類 QUICK_REMOVED）
+         * 版 1 のアプリは版 2 のファイルを読めない（見守る側と見守られる側のアプリの版をそろえる。仕様書 7章）。
+         */
+        const val CURRENT_VERSION = 2
 
         const val EXTENSION = "appwatch"
 
@@ -94,25 +99,31 @@ data class AppWatchFile(
 
 /** ファイルを読んだ結果。 */
 sealed interface ReadResult {
-    data class Success(val file: AppWatchFile) : ReadResult
+    /**
+     * 読めた。[skippedCount] は読み飛ばした情報の数（知らない項目・値・行。[ReadStats]）。
+     * [isNewerVersion] なら、このアプリより新しい版で書き出されたファイル（読める所だけ読んだ）
+     */
+    data class Success(
+        val file: AppWatchFile,
+        val skippedCount: Int = 0,
+        val isNewerVersion: Boolean = false,
+    ) : ReadResult
 
     /** 壊れている、または AppWatch のファイルでない */
     data object NotAppWatch : ReadResult
-
-    /** このアプリより新しい版で書き出されたファイル（アプリの更新が必要） */
-    data class TooNew(val version: Int) : ReadResult
 }
 
 /**
  * 古い版のファイルを、今の版の形に直す（仕様書 7章「古い形式は変換して取り込む」）。
- * 今は版 1 だけなので、変換はない。版を増やしたら、ここに「版 n → n+1」の変換を足していく。
+ * 版を増やしたら、ここに「版 n → n+1」の変換を足していく。新しい版のファイルは、そのまま（読めた所だけ）使う。
  */
 object FileMigrations {
     fun toCurrent(file: AppWatchFile): AppWatchFile {
         var upgraded = file
         while (upgraded.formatVersion < AppWatchFile.CURRENT_VERSION) {
             upgraded = when (upgraded.formatVersion) {
-                // 例：1 -> upgradeFrom1(upgraded)
+                // 1 → 2：足した項目（入れてすぐ消したアプリ）は、版 1 のファイルにはない。読む時に「なし」にしてあるので、版だけ上げる
+                1 -> upgraded.copy(formatVersion = 2)
                 else -> throw InvalidFileException("変換できない版です: ${upgraded.formatVersion}")
             }
         }

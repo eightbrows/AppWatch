@@ -18,6 +18,9 @@
     </plurals>
     <!-- 「22:47 ・ 今日」の間で折り返さない（何日前だけが次の行に行かないように） -->
     <string name="date_with_ago">%1$s\u00A0・\u00A0%2$s</string>
+    <!-- 時刻の幅（入れてすぐ消したアプリ）。2つ目は同じ日なら時刻だけ -->
+    <string name="date_range">%1$s〜%2$s</string>
+    <string name="format_time_only">H:mm</string>
     <plurals name="count_apps">
         <item quantity="other">%1$d件</item>
     </plurals>
@@ -395,6 +398,8 @@
     <string name="format_version">v%1$s</string>
     <string name="status_row_source_date">%1$s ・ %2$s</string>
     <string name="status_row_removed">未導入（%1$s に削除）</string>
+    <string name="status_row_quick_removed_range">未導入（%1$s の間に削除）</string>
+    <string name="status_badge_quick_removed">すぐ消された</string>
     <string name="status_row_not_installed">未導入</string>
     <string name="status_row_memo">管理者メモ：%1$s</string>
     <string name="status_reinstalled_at">%1$s に再検出</string>
@@ -453,6 +458,9 @@
     <string name="history_disabled">無効化を検出</string>
     <string name="history_signature_changed">署名の変更を検出</string>
     <string name="history_reset">記録を初期化</string>
+    <string name="history_quick_removed">入れてすぐ消した（チェックとチェックの間）</string>
+    <string name="history_other_change">その他の変化</string>
+    <string name="detail_info_unknown">版・入手元・署名は分かりません（チェックとチェックの間に入れて消したため）。</string>
     <string name="history_status_set">「%1$s」に設定</string>
     <string name="history_status_signature">署名が変わったため「%1$s」に変更</string>
     <string name="history_status_undo">取り消し：「%1$s」→「%2$s」</string>
@@ -557,6 +565,8 @@
     <string name="history_type_disabled">無効化</string>
     <string name="history_type_signature">署名が変わった</string>
     <string name="history_type_reset">初期化</string>
+    <string name="history_type_quick_removed">入れてすぐ消した</string>
+    <string name="history_quick_range">%1$s の間</string>
 
     <!-- データの切り替え・閲覧中（仕様書 7章、13_app_status_viewing.png） -->
     <string name="data_this_device">この端末</string>
@@ -596,13 +606,16 @@
     <!-- 取り込みの選択（11_import_choice.png） -->
     <string name="import_error_title">ファイルを取り込めません</string>
     <string name="import_error_not_appwatch">AppWatch のファイルではありません</string>
-    <string name="import_error_too_new">新しいアプリで書き出されたファイルです。アプリを更新して下さい。</string>
     <string name="import_error_cannot_open">ファイルを開けませんでした</string>
     <string name="import_error_close">閉じる</string>
     <string name="import_title">データを取り込みます</string>
     <string name="import_info_device">機種：%1$s ・ %2$s</string>
     <string name="import_info_exported">書き出し：%1$s</string>
     <string name="import_info_counts">アプリ %1$d件 ・ 要注意 %2$d件</string>
+    <string name="import_info_newer_version">新しい版のアプリで作られたファイルです。一部の情報は表示されません。</string>
+    <plurals name="import_info_skipped">
+        <item quantity="other">このアプリが知らない情報を読み飛ばしました：%1$d件</item>
+    </plurals>
     <string name="import_name_label">端末の名前（この端末の画面に表示）</string>
     <string name="import_view_only">閲覧のみ</string>
     <string name="import_view_only_desc">「取り込んだデータ」に追加します。この端末の記録は変わりません。前回取り込んだ同じ端末のデータは上書きします。</string>

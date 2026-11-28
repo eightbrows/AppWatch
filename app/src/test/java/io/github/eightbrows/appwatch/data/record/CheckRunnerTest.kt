@@ -41,7 +41,9 @@ class CheckRunnerTest {
         var recordCount = 0
         var failWith: Exception? = null
         override suspend fun lastCheckAt(): Long? = last
-        override suspend fun record(scanned: List<InstalledApp>, now: Long): RecordOutcome {
+        var lastChanged: ChangedPackages? = null
+        override suspend fun record(scanned: List<InstalledApp>, now: Long, changed: ChangedPackages?): RecordOutcome {
+            lastChanged = changed
             gate?.await()
             failWith?.let { throw it }
             recordCount++
@@ -190,5 +192,39 @@ class CheckRunnerTest {
         )
         runner.check()
         assertEquals(1, received?.appCount)
+    }
+
+    /** 変化したパッケージの問い合わせ（A）の偽物。読んだ回数と、保存した番号を覚える。 */
+    private class FakeChanged(private val changed: ChangedPackages?) : ChangedPackagesSource {
+        var reads = 0
+        val commits = mutableListOf<Int>()
+        override suspend fun read(): ChangedPackagesSource.Pending {
+            reads++
+            return ChangedPackagesSource.Pending(changed, nextSequence = 10 + reads, bootCount = 3)
+        }
+        override suspend fun commit(pending: ChangedPackagesSource.Pending) {
+            commits += pending.nextSequence
+        }
+    }
+
+    @Test
+    fun changedPackages_arePassedToRecorder_andSavedAfterRecording() = runBlocking {
+        val changed = ChangedPackages(setOf("quick.app"), emptySet(), emptyList(), sinceBoot = false, bootAt = 0)
+        val source = FakeChanged(changed)
+        val recorder = FakeRecorder()
+        val runner = CheckRunner(scope = this, scanner = { listOf(app) }, recorder = recorder, changedPackages = source)
+        runner.check()
+        assertEquals(changed, recorder.lastChanged)
+        assertEquals(listOf(11), source.commits)
+    }
+
+    @Test
+    fun changedPackages_areNotSaved_whenRecordingFails() = runBlocking {
+        val source = FakeChanged(null)
+        val recorder = FakeRecorder().apply { failWith = IllegalStateException("db") }
+        val runner = CheckRunner(scope = this, scanner = { listOf(app) }, recorder = recorder, changedPackages = source)
+        assertTrue(runner.check() is CheckOutcome.Failed)
+        // 番号を保存しないので、次のチェックで同じ範囲をもう一度問い合わせる
+        assertTrue(source.commits.isEmpty())
     }
 }

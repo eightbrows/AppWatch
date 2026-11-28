@@ -12,7 +12,7 @@ import java.time.format.DateTimeFormatter
 // 履歴と比較（仕様書 6章）の計算。Android を使わない純粋な関数だけを置く。
 // 期間は日付で持ち、比較元はその日の 0:00、比較先はその日の終わりまでを含める（端末の時間帯で）。
 
-/** 件数ボタンの種類。有効化は「無効化」に含める。初期化は件数ボタンに含めない。 */
+/** 件数ボタンの種類。有効化は「無効化」に、入れてすぐ消したは「削除」に含める。初期化は件数ボタンに含めない。 */
 enum class HistoryKind { ADDED, REMOVED, UPDATED, DISABLED, SIGNATURE }
 
 /**
@@ -112,6 +112,8 @@ data class HistoryShareTexts(
     val signatureNote: String,
     /** 初期化の行の文（例：「記録を取り直しました」） */
     val resetText: String,
+    /** 時刻が幅の行（入れてすぐ消した）の日時（例：「%1$s〜%2$s」） */
+    val rangeFormat: String = "%1${'$'}s〜%2${'$'}s",
 )
 
 object HistoryRules {
@@ -119,7 +121,8 @@ object HistoryRules {
     /** 変化の種類 → 件数ボタンの種類。端末の変化でないもの（確認状態など）と初期化は null。 */
     fun kindOf(type: ChangeType): HistoryKind? = when (type) {
         ChangeType.ADDED -> HistoryKind.ADDED
-        ChangeType.REMOVED -> HistoryKind.REMOVED
+        // 入れてすぐ消したアプリも、削除の1つとして数える
+        ChangeType.REMOVED, ChangeType.QUICK_REMOVED -> HistoryKind.REMOVED
         ChangeType.UPDATED -> HistoryKind.UPDATED
         ChangeType.ENABLED, ChangeType.DISABLED -> HistoryKind.DISABLED
         ChangeType.SIGNATURE_CHANGED -> HistoryKind.SIGNATURE
@@ -128,6 +131,8 @@ object HistoryRules {
         ChangeType.MEMO_CHANGED,
         ChangeType.PRE_REGISTERED,
         ChangeType.UNREGISTERED,
+        // 知らない種類（新しい版のアプリが書いたもの）は一覧に出さない
+        ChangeType.UNKNOWN,
         -> null
     }
 
@@ -238,7 +243,7 @@ object HistoryRules {
     /** 同じ時刻の行の並び（記録のときと同じく、削除 → 追加 → 更新 → 有効・無効 → 署名）。 */
     private fun ChangeType.rowOrder(): Int = when (this) {
         ChangeType.RESET -> 0
-        ChangeType.REMOVED -> 1
+        ChangeType.REMOVED, ChangeType.QUICK_REMOVED -> 1
         ChangeType.ADDED -> 2
         ChangeType.UPDATED -> 3
         ChangeType.ENABLED, ChangeType.DISABLED -> 4
@@ -283,7 +288,11 @@ object HistoryRules {
     }
 
     private fun rowText(change: AppChange, texts: HistoryShareTexts, formatter: DateTimeFormatter, zone: ZoneId): String {
-        val time = Instant.ofEpochMilli(change.occurredAt).atZone(zone).format(formatter)
+        val end = Instant.ofEpochMilli(change.occurredAt).atZone(zone).format(formatter)
+        // 入れてすぐ消したアプリで、時刻が幅でしか分からない時は「始まり〜終わり」
+        val time = change.occurredFrom?.let { from ->
+            texts.rangeFormat.format(Instant.ofEpochMilli(from).atZone(zone).format(formatter), end)
+        } ?: end
         val typeLabel = texts.typeLabels.getValue(change.type)
         val mark = texts.markFormat.format(
             if (change.type == ChangeType.ADDED && change.isReinstall) typeLabel + texts.reinstallSuffix else typeLabel,
@@ -291,7 +300,8 @@ object HistoryRules {
         if (change.type == ChangeType.RESET) return listOf(mark, texts.resetText, time).joinToString(" ")
         val parts = mutableListOf(mark, change.name)
         versionText(change, texts)?.let { parts += it }
-        parts += texts.packageFormat.format(change.packageName)
+        // 名前がパッケージ名と同じ（入れてすぐ消したアプリ）なら、パッケージ名を重ねて書かない
+        if (change.name != change.packageName) parts += texts.packageFormat.format(change.packageName)
         parts += time
         when (change.type) {
             ChangeType.ADDED, ChangeType.UPDATED -> change.source?.let { source -> texts.sourceLabels[source]?.let { parts += it } }

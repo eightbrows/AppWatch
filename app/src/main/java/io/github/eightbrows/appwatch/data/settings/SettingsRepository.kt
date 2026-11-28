@@ -11,6 +11,7 @@ import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import io.github.eightbrows.appwatch.data.status.FilterItem
 import io.github.eightbrows.appwatch.data.status.StatusFilter
@@ -114,6 +115,25 @@ class SettingsRepository(context: Context) {
         }
     }
 
+    /**
+     * 前回から変化したパッケージの問い合わせ（入れてすぐ消したアプリを拾う A）の、次に使う番号と、そのときの起動回数。
+     * まだ問い合わせたことがなければ null。番号は起動ごとに 0 から始まるので、起動回数と組で覚える。
+     * 記録（データベース）や書き出しには入れない（この端末の今の起動の間だけ意味がある値）。
+     */
+    suspend fun changedPackagesState(): Pair<Int, Int>? {
+        val prefs = dataStore.data.first()
+        val seq = prefs[KEY_CHANGED_SEQUENCE] ?: return null
+        val boot = prefs[KEY_CHANGED_BOOT_COUNT] ?: return null
+        return seq to boot
+    }
+
+    suspend fun setChangedPackagesState(sequence: Int, bootCount: Int) {
+        dataStore.edit { prefs ->
+            prefs[KEY_CHANGED_SEQUENCE] = sequence
+            prefs[KEY_CHANGED_BOOT_COUNT] = bootCount
+        }
+    }
+
     /** 復元したファイルの設定（チェック間隔・テーマ）を、1回の書き込みで戻す。 */
     suspend fun restoreTransferSettings(checkIntervalMinutes: Int, themeMode: ThemeMode) {
         dataStore.edit { prefs ->
@@ -137,6 +157,8 @@ class SettingsRepository(context: Context) {
         private val KEY_STATUS_FILTER_OFF = stringSetPreferencesKey("status_filter_off")
         private val KEY_SELECTED_DATASET = stringPreferencesKey("selected_dataset_id")
         private val KEY_RECENT_EXPORTS = stringPreferencesKey("recent_exports")
+        private val KEY_CHANGED_SEQUENCE = intPreferencesKey("changed_packages_sequence")
+        private val KEY_CHANGED_BOOT_COUNT = intPreferencesKey("changed_packages_boot_count")
         const val RECENT_EXPORTS_MAX = 5
     }
 }

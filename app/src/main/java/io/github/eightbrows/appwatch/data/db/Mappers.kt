@@ -27,6 +27,8 @@ fun AppCurrentEntity.toTracked() = TrackedApp(
     reinstalledAt = reinstalledAt,
     signatureChangedAt = signatureChangedAt,
     updatedAt = updatedAt,
+    quickRemoved = quickRemoved,
+    removedFrom = removedFrom,
 )
 
 fun TrackedApp.toCurrentEntity(datasetId: String) = AppCurrentEntity(
@@ -51,6 +53,8 @@ fun TrackedApp.toCurrentEntity(datasetId: String) = AppCurrentEntity(
     reinstalledAt = reinstalledAt,
     signatureChangedAt = signatureChangedAt,
     updatedAt = updatedAt,
+    quickRemoved = quickRemoved,
+    removedFrom = removedFrom,
 )
 
 fun TrackedApp.toBaselineEntity(datasetId: String, capturedAt: Long) = BaselineAppEntity(
@@ -94,6 +98,7 @@ fun AppChange.toEntity(datasetId: String) = AppEventEntity(
     oldProvisionalName = oldProvisionalName,
     newProvisionalName = newProvisionalName,
     operationId = operationId,
+    occurredFrom = occurredFrom,
 )
 
 fun AppEventEntity.toChange() = AppChange(
@@ -118,6 +123,7 @@ fun AppEventEntity.toChange() = AppChange(
     oldProvisionalName = oldProvisionalName,
     newProvisionalName = newProvisionalName,
     operationId = operationId,
+    occurredFrom = occurredFrom,
 )
 
 fun AppPolicyEntity.toPolicy() = PolicyState(

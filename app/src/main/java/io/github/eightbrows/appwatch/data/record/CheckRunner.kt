@@ -21,8 +21,34 @@ interface CheckRecorder {
     /** 最後にチェックした時刻。まだ一度もなければ null。 */
     suspend fun lastCheckAt(): Long?
 
-    /** 今回取得したアプリを記録する（最初なら基準、2回目以降は変化）。 */
-    suspend fun record(scanned: List<InstalledApp>, now: Long): RecordOutcome
+    /**
+     * 今回取得したアプリを記録する（最初なら基準、2回目以降は変化）。
+     * [changed] は、前回から変化したパッケージの問い合わせの結果（A）。あれば「入れてすぐ消した」アプリも記録する
+     */
+    suspend fun record(scanned: List<InstalledApp>, now: Long, changed: ChangedPackages? = null): RecordOutcome
+}
+
+/**
+ * 前回のチェックから変化したパッケージの問い合わせ（A、仕様書 5章）。Android の部分は data.apps の ChangedPackagesReader。
+ * [read] はチェックの直前に呼び、記録が済んだら [commit] で次の問い合わせの番号を保存する（記録に失敗したら保存しない）。
+ */
+interface ChangedPackagesSource {
+    /** 変化したパッケージ。初めて（前回の番号がない）など、使えない時は null（番号だけ覚えて、次から使う） */
+    suspend fun read(): Pending
+
+    /** 記録が済んだ後に、次の問い合わせの番号を保存する。 */
+    suspend fun commit(pending: Pending)
+
+    /** 読んだ結果と、保存する番号。 */
+    data class Pending(val changed: ChangedPackages?, val nextSequence: Int, val bootCount: Int)
+
+    companion object {
+        /** 問い合わせない（テスト・Android 8 より前など）。 */
+        val NONE = object : ChangedPackagesSource {
+            override suspend fun read() = Pending(changed = null, nextSequence = 0, bootCount = -1)
+            override suspend fun commit(pending: Pending) = Unit
+        }
+    }
 }
 
 /** 1回のチェックで記録した内容。 */
@@ -72,6 +98,8 @@ class CheckRunner(
     /** 自動のチェック（アプリを開いたとき・定期チェック）を行ってよいか。初回設定の前は false */
     private val isAutomaticCheckAllowed: suspend () -> Boolean = { true },
     private val onRecorded: (RecordOutcome) -> Unit = {},
+    /** 前回から変化したパッケージの問い合わせ（A）。入れてすぐ消したアプリを拾うのに使う */
+    private val changedPackages: ChangedPackagesSource = ChangedPackagesSource.NONE,
 ) {
     private val mutex = Mutex()
     private val forceNext = AtomicBoolean(false)
@@ -101,8 +129,11 @@ class CheckRunner(
         try {
             if (!force && isRecentlyChecked()) return CheckOutcome.SkippedRecent
             _state.update { it.copy(isChecking = true) }
+            // 変化したパッケージの問い合わせは、一覧を取る前に行う（取った後に変わった分は、次のチェックで問い合わせる）
+            val pending = withContext(ioDispatcher) { changedPackages.read() }
             val scanned = withContext(ioDispatcher) { scanner() }
-            val outcome = recorder.record(scanned, clock())
+            val outcome = recorder.record(scanned, clock(), pending.changed)
+            changedPackages.commit(pending)
             _state.value = CheckState(isChecking = false, failed = false)
             onRecorded(outcome)
             return CheckOutcome.Recorded(outcome)

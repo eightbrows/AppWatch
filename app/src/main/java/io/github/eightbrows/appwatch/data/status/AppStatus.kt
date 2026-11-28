@@ -1,6 +1,7 @@
 package io.github.eightbrows.appwatch.data.status
 
 import io.github.eightbrows.appwatch.data.record.PolicyState
+import io.github.eightbrows.appwatch.data.record.QuickRemovalRules
 import io.github.eightbrows.appwatch.data.record.StatusChangeReason
 import io.github.eightbrows.appwatch.data.record.TrackedApp
 import io.github.eightbrows.appwatch.model.AppKind
@@ -37,6 +38,12 @@ data class AppStatusEntry(
     val removedAt: Long?,
     val reinstalledAt: Long?,
     val signatureChangedAt: Long?,
+    /** 入れてすぐ消した（チェックとチェックの間に入って消えた）のを見つけたアプリ。「すぐ消された」の札を付ける */
+    val quickRemoved: Boolean = false,
+    /** 消えた時刻が幅でしか分からない時の、幅の始まり（終わりは [removedAt]） */
+    val removedFrom: Long? = null,
+    /** チェックで一度も見ていないので、版・署名・入手元などが分からない（名前の代わりにパッケージ名） */
+    val isInfoUnknown: Boolean = false,
 )
 
 object AppStatusRules {
@@ -46,7 +53,8 @@ object AppStatusRules {
     /**
      * 記録（app_current の全行）と管理者の設定から、確認状態の画面の行を作る。
      * - 端末にあるアプリはすべて
-     * - 端末にないアプリは、確認状態（未確認以外）・管理者メモ・事前登録のどれかが残っているものだけ
+     * - 端末にないアプリは、確認状態（未確認以外）・管理者メモ・事前登録のどれかが残っているもの、
+     *   または入れてすぐ消したアプリ（未確認のままでも「削除したアプリ」に出す）
      * - 事前登録だけで一度も入っていないアプリも出す（名前は仮のアプリ名、なければパッケージ名）
      */
     fun buildEntries(
@@ -56,7 +64,7 @@ object AppStatusRules {
     ): List<AppStatusEntry> {
         val fromTracked = tracked.mapNotNull { app ->
             val policy = policies[app.packageName]
-            if (!app.isPresent && !policy.hasSomething()) return@mapNotNull null
+            if (!app.isPresent && !policy.hasSomething() && !app.quickRemoved) return@mapNotNull null
             entryOf(app, policy, selfPackageName)
         }
         val trackedPackages = tracked.mapTo(HashSet()) { it.packageName }
@@ -88,6 +96,9 @@ object AppStatusRules {
         removedAt = app.removedAt,
         reinstalledAt = app.reinstalledAt,
         signatureChangedAt = app.signatureChangedAt,
+        quickRemoved = app.quickRemoved && !app.isPresent,
+        removedFrom = app.removedFrom.takeIf { !app.isPresent },
+        isInfoUnknown = QuickRemovalRules.isUnknownApp(app),
     )
 
     /** 管理者の設定だけがあるアプリ（事前登録だけで一度も入っていない）の1行。名前は仮のアプリ名、なければパッケージ名。 */

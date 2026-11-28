@@ -121,7 +121,7 @@ class RecordRepository(
 
     override suspend fun lastCheckAt(): Long? = scanDailyDao.lastCheckAt(localDatasetId())
 
-    override suspend fun record(scanned: List<InstalledApp>, now: Long): RecordOutcome {
+    override suspend fun record(scanned: List<InstalledApp>, now: Long, changed: ChangedPackages?): RecordOutcome {
         val datasetId = localDatasetId()
         return db.withTransaction {
             val outcome = if (recordDao.baselineCount(datasetId) == 0) {
@@ -137,10 +137,60 @@ class RecordRepository(
                 if (diff.changedApps.isNotEmpty()) recordDao.upsertCurrent(diff.changedApps.map { it.toCurrentEntity(datasetId) })
                 if (diff.changes.isNotEmpty()) recordDao.insertEvents(diff.changes.map { it.toEntity(datasetId) })
                 if (diff.changedPolicies.isNotEmpty()) policyDao.upsert(diff.changedPolicies.map { it.toEntity(datasetId) })
-                RecordOutcome(isBaseline = false, appCount = scanned.size, changes = diff.changes)
+                // チェックとチェックの間に入って消えたアプリ（A）。前回のチェックの時刻は、この回を数える前に読む
+                val quick = changed?.let { recordQuickFromChanged(datasetId, previous, scanned, it, now) }.orEmpty()
+                RecordOutcome(isBaseline = false, appCount = scanned.size, changes = diff.changes + quick)
             }
             countCheck(datasetId, now)
             outcome
+        }
+    }
+
+    /**
+     * A：前回から変化したパッケージのうち、今は端末になく前回の記録でも端末になかったものを「入れてすぐ消した」として記録する。
+     * 時刻は「前回のチェック〜今回のチェック」の幅（再起動の後は「起動した時刻〜今回のチェック」）。
+     */
+    private suspend fun recordQuickFromChanged(
+        datasetId: String,
+        previous: List<TrackedApp>,
+        scanned: List<InstalledApp>,
+        changed: ChangedPackages,
+        now: Long,
+    ): List<AppChange> {
+        val lastCheckAt = scanDailyDao.lastCheckAt(datasetId) ?: return emptyList()
+        val from = QuickRemovalRules.windowFrom(lastCheckAt, changed)
+        val previousByPackage = previous.associateBy { it.packageName }
+        val names = QuickRemovalRules.candidatesFromChanged(
+            changed = changed,
+            scannedNow = scanned.mapTo(HashSet()) { it.packageName },
+            previous = previousByPackage,
+            selfPackageName = selfPackageName,
+            windowFrom = from,
+        )
+        if (names.isEmpty()) return emptyList()
+        val rows = names.map { QuickRemovalRules.quickRemovedRow(it, previousByPackage[it], removedAt = now, removedFrom = from, now = now) }
+        val changes = rows.map { QuickRemovalRules.quickRemovedChange(it, removedAt = now, removedFrom = from) }
+        recordDao.upsertCurrent(rows.map { it.toCurrentEntity(datasetId) })
+        recordDao.insertEvents(changes.map { it.toEntity(datasetId) })
+        return changes
+    }
+
+    /**
+     * B：アプリが完全に削除された知らせを受けた時に呼ぶ。前回の記録で端末になかったアプリなら「入れてすぐ消した」として記録する
+     * （端末にあったアプリは、次のチェックで「削除」として残るので、ここでは何もしない）。
+     * 見守りを始める前（最初のチェックの前）は何もしない。
+     * @return 記録したら true
+     */
+    suspend fun recordQuickRemoval(packageName: String, at: Long, libraries: List<StaticLibrary>): Boolean {
+        val datasetId = localDatasetId()
+        return db.withTransaction {
+            if (recordDao.baselineCount(datasetId) == 0) return@withTransaction false
+            val before = recordDao.getCurrent(datasetId).firstOrNull { it.packageName == packageName }?.toTracked()
+            if (!QuickRemovalRules.shouldRecordRemoval(packageName, before, selfPackageName, libraries)) return@withTransaction false
+            val row = QuickRemovalRules.quickRemovedRow(packageName, before, removedAt = at, removedFrom = null, now = at)
+            recordDao.upsertCurrent(listOf(row.toCurrentEntity(datasetId)))
+            recordDao.insertEvents(listOf(QuickRemovalRules.quickRemovedChange(row, removedAt = at, removedFrom = null).toEntity(datasetId)))
+            true
         }
     }
 

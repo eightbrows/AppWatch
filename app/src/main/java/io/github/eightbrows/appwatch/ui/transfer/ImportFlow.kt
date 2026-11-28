@@ -95,7 +95,6 @@ class ImportFlowState internal constructor(
             stage = when (val result = controller.open(uri)) {
                 is OpenResult.Ready -> ImportStage.Choice(result.candidate)
                 OpenResult.NotAppWatch -> ImportStage.Error(R.string.import_error_not_appwatch)
-                is OpenResult.TooNew -> ImportStage.Error(R.string.import_error_too_new)
                 OpenResult.CannotOpen -> ImportStage.Error(R.string.import_error_cannot_open)
             }
         }
@@ -278,6 +277,11 @@ private fun ImportChoiceDialog(
             InfoLine(stringResource(R.string.import_info_device, file.device.model, file.device.osVersion))
             InfoLine(stringResource(R.string.import_info_exported, formatSnapshotTime(file.exportedAt)))
             InfoLine(stringResource(R.string.import_info_counts, file.content.presentAppCount, file.content.cautionCount))
+            // 新しい版のアプリで作られたファイル・読み飛ばした情報（小さく出す）
+            if (candidate.isNewerVersion) SmallNote(stringResource(R.string.import_info_newer_version))
+            if (candidate.skippedCount > 0) {
+                SmallNote(pluralStringResource(R.plurals.import_info_skipped, candidate.skippedCount, candidate.skippedCount))
+            }
         }
         Text(
             text = stringResource(R.string.import_name_label),
@@ -393,6 +397,17 @@ private fun DialogCard(
 @Composable
 private fun InfoLine(text: String) {
     Text(text = text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
+}
+
+/** 取り込みの確認の画面の小さな注意（新しい版のファイル・読み飛ばした情報）。 */
+@Composable
+private fun SmallNote(text: String) {
+    Text(
+        text = text,
+        modifier = Modifier.padding(top = 4.dp),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 }
 
 /** 選択肢の枠。選んでいるものは青い枠。選べないものは薄くして、理由を添える。 */

@@ -14,7 +14,9 @@ import androidx.core.os.ConfigurationCompat
 import io.github.eightbrows.appwatch.R
 import io.github.eightbrows.appwatch.model.DateDisplay
 import io.github.eightbrows.appwatch.model.DaysAgo
+import java.time.Instant
 import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 import java.time.ZoneId
 import java.util.Locale
 
@@ -87,6 +89,23 @@ fun withDaysAgo(text: String, timeMillis: Long): AnnotatedString {
             append(full.substring(start + ago.length))
         }
     }
+}
+
+/**
+ * 時刻の幅（入れてすぐ消したアプリの「前回のチェック〜今回のチェック」）。
+ * 始まりは一覧の行と同じ形（「11/27(金) 10:00」）、終わりは同じ日なら時刻だけ（「22:00」）。例：「11/27(金) 10:00〜22:00」。
+ */
+@Composable
+fun formatDateRange(fromMillis: Long, toMillis: Long): String {
+    val zone = ZoneId.systemDefault()
+    val from = formatDate(fromMillis, DateForm.LIST)
+    val sameDay = Instant.ofEpochMilli(fromMillis).atZone(zone).toLocalDate() == Instant.ofEpochMilli(toMillis).atZone(zone).toLocalDate()
+    val to = if (sameDay) {
+        DateTimeFormatter.ofPattern(stringResource(R.string.format_time_only), appLocale()).format(Instant.ofEpochMilli(toMillis).atZone(zone))
+    } else {
+        formatDate(toMillis, DateForm.LIST)
+    }
+    return stringResource(R.string.date_range, from, to)
 }
 
 @Composable

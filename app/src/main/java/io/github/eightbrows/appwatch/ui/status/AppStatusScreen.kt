@@ -76,6 +76,7 @@ import io.github.eightbrows.appwatch.ui.components.AppSearchField
 import io.github.eightbrows.appwatch.ui.components.ReasonChip
 import io.github.eightbrows.appwatch.ui.components.DateForm
 import io.github.eightbrows.appwatch.ui.components.formatDate
+import io.github.eightbrows.appwatch.ui.components.formatDateRange
 import io.github.eightbrows.appwatch.ui.components.withDaysAgo
 import androidx.compose.ui.text.AnnotatedString
 import io.github.eightbrows.appwatch.model.AppSearch
@@ -737,11 +738,12 @@ private fun StatusRowText(entry: AppStatusEntry, statusForReader: Boolean, showU
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         if (statusForReader) Box(Modifier.clearAndSetSemantics { contentDescription = statusLabel })
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            // チェックで一度も見ていない（入れてすぐ消した）アプリは、名前の代わりにパッケージ名（「.」の後で折り返す）
             Text(
-                text = shownAppName(entry.name, entry.isSelf),
+                text = if (entry.isInfoUnknown) AppSearch.breakablePackageName(entry.packageName) else shownAppName(entry.name, entry.isSelf),
                 style = MaterialTheme.typography.titleMedium,
                 color = mainColor,
-                maxLines = 2,
+                maxLines = if (entry.isInfoUnknown) 3 else 2,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f, fill = false),
             )
@@ -750,12 +752,15 @@ private fun StatusRowText(entry: AppStatusEntry, statusForReader: Boolean, showU
         entry.versionName?.takeIf { it.isNotBlank() }?.let {
             Text(stringResource(R.string.format_version, it), style = MaterialTheme.typography.bodySmall, color = subColor)
         }
-        Text(
-            text = AppSearch.breakablePackageName(entry.packageName),
-            style = MaterialTheme.typography.bodySmall,
-            fontFamily = FontFamily.Monospace,
-            color = subColor,
-        )
+        // パッケージ名を名前の所に出した行は、重ねて出さない
+        if (!entry.isInfoUnknown) {
+            Text(
+                text = AppSearch.breakablePackageName(entry.packageName),
+                style = MaterialTheme.typography.bodySmall,
+                fontFamily = FontFamily.Monospace,
+                color = subColor,
+            )
+        }
         val reasons = ReviewReason.of(entry.warnings, entry.status, includeCaution = false, isSelf = entry.isSelf)
         val updatedAt = entry.lastUpdateTime
         if (showUpdated && updatedAt != null) {
@@ -814,7 +819,11 @@ private fun SourceLine(entry: AppStatusEntry, withSource: Boolean) {
     val kind = entry.kind
     val source = entry.source
     // 文と、「何日前」を添える日時（添えないときは null）
+    val removedFrom = entry.removedFrom
     val (text, agoTime) = when {
+        // 入れてすぐ消したアプリで、消えた時刻が幅でしか分からない時は「11/27(金) 10:00〜22:00 の間に削除」
+        !entry.isPresent && removedAt != null && removedFrom != null ->
+            stringResource(R.string.status_row_quick_removed_range, formatDateRange(removedFrom, removedAt)) to removedAt
         !entry.isPresent && removedAt != null ->
             stringResource(R.string.status_row_removed, formatShortDate(removedAt.toLocalDateTime())) to removedAt
         !entry.isPresent && kind == null -> stringResource(R.string.status_row_not_installed) to null
@@ -847,14 +856,21 @@ private fun SourceLine(entry: AppStatusEntry, withSource: Boolean) {
 private fun RowWarnings(entry: AppStatusEntry, reasons: List<ReviewReason>) {
     val disabled = entry.isPresent && !entry.isEnabled
     val preRegisteredOnly = StatusFilter.isPreRegisteredOnly(entry)
-    if (reasons.isEmpty() && !disabled && !preRegisteredOnly) return
+    if (reasons.isEmpty() && !disabled && !preRegisteredOnly && !entry.quickRemoved) return
     FlowRow(
         modifier = Modifier.padding(top = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-        // 無効（濃い灰色に白い字。トップ・アプリの詳細と同じ）・事前登録だけ（青）の札。警告の札と同じ形
+        // 入れてすぐ消した（オレンジ）・無効（濃い灰色に白い字。トップ・アプリの詳細と同じ）・事前登録だけ（青）の札。警告の札と同じ形
+        if (entry.quickRemoved) {
+            LabelChip(
+                text = stringResource(R.string.status_badge_quick_removed),
+                container = AppWatchTheme.colors.warningChip,
+                content = AppWatchTheme.colors.onWarningChip,
+            )
+        }
         if (disabled) {
             LabelChip(
                 text = stringResource(R.string.app_disabled_label),

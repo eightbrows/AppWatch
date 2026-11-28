@@ -82,6 +82,7 @@ import io.github.eightbrows.appwatch.ui.components.AbsentMark
 import io.github.eightbrows.appwatch.ui.components.ReasonChips
 import io.github.eightbrows.appwatch.ui.components.ReasonExplanationSheet
 import io.github.eightbrows.appwatch.ui.components.formatDate
+import io.github.eightbrows.appwatch.ui.components.formatDateRange
 import io.github.eightbrows.appwatch.ui.components.withDaysAgo
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.foundation.clickable
@@ -336,11 +337,20 @@ internal fun Header(entry: AppStatusEntry, loadIcon: Boolean = true) {
                 itemVerticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = shownAppName(entry.name, entry.isSelf),
+                    // チェックで一度も見ていない（入れてすぐ消した）アプリは、名前の代わりにパッケージ名
+                    text = if (entry.isInfoUnknown) AppSearch.breakablePackageName(entry.packageName) else shownAppName(entry.name, entry.isSelf),
                     style = MaterialTheme.typography.titleLarge,
                     color = if (entry.isPresent) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 if (entry.isSelf) SmallLabel(stringResource(R.string.app_self_label))
+                // 入れてすぐ消したアプリの札（確認状態の画面と同じ、オレンジ）
+                if (entry.quickRemoved) {
+                    LabelChip(
+                        text = stringResource(R.string.status_badge_quick_removed),
+                        container = AppWatchTheme.colors.warningChip,
+                        content = AppWatchTheme.colors.onWarningChip,
+                    )
+                }
                 // 「無効」の札は、トップ・確認状態の画面と同じ濃い灰色に白い字
                 if (entry.isPresent && !entry.isEnabled) {
                     LabelChip(
@@ -354,7 +364,12 @@ internal fun Header(entry: AppStatusEntry, loadIcon: Boolean = true) {
                 DetailText(stringResource(R.string.format_version, it))
             }
             val removedAt = entry.removedAt
+            val removedFrom = entry.removedFrom
             when {
+                // 消えた時刻が幅でしか分からない時は「11/27(金) 10:00〜22:00 の間に削除」
+                !entry.isPresent && removedAt != null && removedFrom != null -> DetailText(
+                    withDaysAgo(stringResource(R.string.status_row_quick_removed_range, formatDateRange(removedFrom, removedAt)), removedAt),
+                )
                 !entry.isPresent && removedAt != null ->
                     DetailText(withDaysAgo(stringResource(R.string.status_row_removed, formatShortDate(removedAt.toLocalDateTime())), removedAt))
                 !entry.isPresent && entry.kind == null -> DetailText(stringResource(R.string.status_row_not_installed))
@@ -363,17 +378,21 @@ internal fun Header(entry: AppStatusEntry, loadIcon: Boolean = true) {
             val source = entry.source
             val installed = entry.firstInstallTime?.takeIf { it > 0 }
             when {
+                // 入れてすぐ消したアプリは、版・入手元・署名が分からない
+                entry.isInfoUnknown -> DetailText(stringResource(R.string.detail_info_unknown))
                 kind == AppKind.USER_INSTALLED && source != null && installed != null -> DetailText(
                     withDaysAgo(stringResource(R.string.detail_installed, stringResource(source.labelRes()), formatDate(installed)), installed),
                 )
                 kind != null -> DetailText(stringResource(kind.labelRes()))
             }
-            Text(
-                text = AppSearch.breakablePackageName(entry.packageName),
-                style = MaterialTheme.typography.bodySmall,
-                fontFamily = FontFamily.Monospace,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            if (!entry.isInfoUnknown) {
+                Text(
+                    text = AppSearch.breakablePackageName(entry.packageName),
+                    style = MaterialTheme.typography.bodySmall,
+                    fontFamily = FontFamily.Monospace,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
     }
 }
@@ -527,8 +546,10 @@ internal fun History(events: List<AppChange>) {
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
+                    // 時刻が幅でしか分からない変化（入れてすぐ消した）は「11/27(金) 10:00〜22:00」
+                    val from = event.occurredFrom
                     Text(
-                        text = withDaysAgo(formatDate(event.occurredAt), event.occurredAt),
+                        text = withDaysAgo(if (from != null) formatDateRange(from, event.occurredAt) else formatDate(event.occurredAt), event.occurredAt),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -579,6 +600,9 @@ private fun historyText(event: AppChange, all: List<AppChange>): String = when (
     ChangeType.UNREGISTERED -> stringResource(
         if (event.reason == StatusChangeReason.UNDO) R.string.history_unregistered_undo else R.string.history_unregistered,
     )
+    ChangeType.QUICK_REMOVED -> stringResource(R.string.history_quick_removed)
+    // 知らない種類（新しい版のアプリが書いたもの）
+    ChangeType.UNKNOWN -> stringResource(R.string.history_other_change)
 }
 
 /**

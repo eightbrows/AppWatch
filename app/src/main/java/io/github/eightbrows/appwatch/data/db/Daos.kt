@@ -82,8 +82,7 @@ interface AppRecordDao {
      * 種類の一覧は HistoryRules.deviceChangeTypes と同じ（画面に出す前に、そちらでも絞り込む）。
      */
     @Query(
-        "SELECT * FROM app_event WHERE dataset_id = :datasetId AND type IN " +
-            "('ADDED', 'REMOVED', 'UPDATED', 'ENABLED', 'DISABLED', 'SIGNATURE_CHANGED', 'RESET') ORDER BY occurred_at, id",
+        "SELECT * FROM app_event WHERE dataset_id = :datasetId AND type IN " + EventTypeSql.DEVICE_CHANGES + " ORDER BY occurred_at, id",
     )
     fun observeDeviceEvents(datasetId: String): Flow<List<AppEventEntity>>
 
@@ -218,4 +217,12 @@ interface TransferDao {
 
     @Query("SELECT * FROM scan_daily WHERE dataset_id = :id ORDER BY date")
     suspend fun getScanDays(id: String): List<ScanDailyEntity>
+}
+
+/**
+ * 問い合わせ（SQL）に書く変化の種類の一覧。注釈の中で使うので定数にする。
+ * [DEVICE_CHANGES] は HistoryRules.deviceChangeTypes と同じ（単体テストで確かめる）。種類を足したら、ここも直す。
+ */
+object EventTypeSql {
+    const val DEVICE_CHANGES = "('ADDED', 'REMOVED', 'UPDATED', 'ENABLED', 'DISABLED', 'SIGNATURE_CHANGED', 'RESET', 'QUICK_REMOVED')"
 }

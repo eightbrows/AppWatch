@@ -7,6 +7,7 @@ import io.github.eightbrows.appwatch.data.db.BaselineAppEntity
 import io.github.eightbrows.appwatch.data.db.ScanDailyEntity
 import io.github.eightbrows.appwatch.data.record.ChangeType
 import io.github.eightbrows.appwatch.data.record.StatusChangeReason
+import io.github.eightbrows.appwatch.data.settings.CheckInterval
 import io.github.eightbrows.appwatch.data.settings.ThemeMode
 import io.github.eightbrows.appwatch.model.AppKind
 import io.github.eightbrows.appwatch.model.AppWarning
@@ -78,27 +79,81 @@ class FileRowsTest {
     }
 
     @Test
-    fun 必要な項目がない_形が違う_知らない値なら例外() {
+    fun 必要な項目がない_形が違うなら例外() {
         val row = map(FileRows.current(current))
         assertThrows(InvalidFileException::class.java) { FileRows.currentOf(row - "is_present") }
         assertThrows(InvalidFileException::class.java) { FileRows.currentOf(row + ("version_code" to "20")) }
-        assertThrows(InvalidFileException::class.java) { FileRows.currentOf(row + ("kind" to "TABLET")) }
-        assertThrows(InvalidFileException::class.java) { FileRows.currentOf(row + ("warnings" to listOf("FLYING"))) }
         assertThrows(InvalidFileException::class.java) { FileRows.currentOf(row + ("is_enabled" to 1L)) }
-        assertThrows(InvalidFileException::class.java) { FileRows.settingsOf(mapOf("check_interval_minutes" to 7L, "theme_mode" to "SYSTEM")) }
         assertThrows(InvalidFileException::class.java) { FileRows.scanDayOf(mapOf("date" to "2026-10-31", "count" to (1L shl 40), "last_at" to 1L)) }
     }
 
     @Test
-    fun 知らない項目は無視する() {
+    fun 知らない値は弾かず_行の意味が変わる値なら行を読み飛ばす() {
+        val row = map(FileRows.current(current))
+        // アプリの種類・確認状態・変化の種類が知らない値なら、その行を読み飛ばす
+        assertThrows(UnknownValueException::class.java) { FileRows.currentOf(row + ("kind" to "TABLET")) }
+        assertThrows(UnknownValueException::class.java) { FileRows.policyOf(map(FileRows.policy(policy)) + ("review_status" to "MAYBE")) }
+        assertThrows(UnknownValueException::class.java) { FileRows.eventOf(map(FileRows.event(event)) + ("type" to "FUTURE_TYPE")) }
+        // 警告の知らない値は除き、入手元の知らない値は「分からない」にして、数える
+        val stats = ReadStats()
+        val read = FileRows.currentOf(row + ("warnings" to listOf("FLYING", "DEBUG_SIGNATURE")) + ("source" to "SATELLITE"), stats)
+        assertEquals(setOf(AppWarning.DEBUG_SIGNATURE), read.warnings)
+        assertEquals(InstallSource.UNKNOWN, read.source)
+        assertEquals(2, stats.count)
+        // チェック間隔・テーマの知らない値は初期値にして数える
+        val settingsStats = ReadStats()
+        val settings = FileRows.settingsOf(mapOf("check_interval_minutes" to 7L, "theme_mode" to "NEON"), settingsStats)
+        assertEquals(CheckInterval.DEFAULT.minutes, settings.checkIntervalMinutes)
+        assertEquals(ThemeMode.SYSTEM, settings.themeMode)
+        assertEquals(2, settingsStats.count)
+    }
+
+    @Test
+    fun 知らない項目は読み飛ばして数える() {
+        val stats = ReadStats()
         val row = map(FileRows.policy(policy)) + ("new_field" to "x") + ("nested" to null)
-        assertEquals(policy, FileRows.policyOf(row))
+        assertEquals(policy, FileRows.policyOf(row, stats))
+        assertEquals(2, stats.count)
+        // 同じ知らない項目は、何行あっても1つと数える
+        FileRows.policyOf(row, stats)
+        assertEquals(2, stats.count)
+    }
+
+    @Test
+    fun 版1の行は_足した項目をなしとして読む() {
+        val v1Current = map(FileRows.current(current)) - "quick_removed" - "removed_from"
+        val read = FileRows.currentOf(v1Current)
+        assertEquals(false, read.quickRemoved)
+        assertEquals(null, read.removedFrom)
+        val v1Event = map(FileRows.event(event)) - "occurred_from"
+        assertEquals(null, FileRows.eventOf(v1Event).occurredFrom)
+    }
+
+    @Test
+    fun 入れてすぐ消したアプリの項目も往復できる() {
+        val quick = current.copy(quickRemoved = true, removedFrom = 1_000, isPresent = false, removedAt = 2_000)
+        assertEquals(quick, FileRows.currentOf(map(FileRows.current(quick))))
+        // 入れてすぐ消したでない行には、印の項目を書かない
+        assertFalse(map(FileRows.current(current)).containsKey("quick_removed"))
+        val quickEvent = event.copy(type = ChangeType.QUICK_REMOVED, occurredFrom = 1_000)
+        assertEquals(quickEvent, FileRows.eventOf(map(FileRows.event(quickEvent))))
+    }
+
+    @Test
+    fun 版1のファイルを今の版に直す() {
+        val v1 = file(DatasetContent.EMPTY).copy(formatVersion = 1)
+        assertEquals(AppWatchFile.CURRENT_VERSION, FileMigrations.toCurrent(v1).formatVersion)
+        // 新しい版のファイルはそのまま（読めた所だけ使う）
+        val newer = v1.copy(formatVersion = AppWatchFile.CURRENT_VERSION + 1)
+        assertEquals(newer, FileMigrations.toCurrent(newer))
     }
 
     @Test
     fun 先頭の項目の判断() {
-        assertEquals(FileRows.Header.Ok, FileRows.checkHeader("appwatch", 1))
-        assertEquals(FileRows.Header.TooNew(2), FileRows.checkHeader("appwatch", 2))
+        assertEquals(FileRows.Header.Ok(isNewer = false), FileRows.checkHeader("appwatch", 1))
+        assertEquals(FileRows.Header.Ok(isNewer = false), FileRows.checkHeader("appwatch", 2))
+        // 新しい版も弾かない（読める所だけ読む）
+        assertEquals(FileRows.Header.Ok(isNewer = true), FileRows.checkHeader("appwatch", 3))
         assertEquals(FileRows.Header.NotAppWatch, FileRows.checkHeader("other", 1))
         assertEquals(FileRows.Header.NotAppWatch, FileRows.checkHeader(null, 1))
         assertEquals(FileRows.Header.NotAppWatch, FileRows.checkHeader("appwatch", 0))

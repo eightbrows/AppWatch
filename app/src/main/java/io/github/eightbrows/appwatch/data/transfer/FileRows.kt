@@ -81,6 +81,9 @@ object FileRows {
         "reinstalled_at" to e.reinstalledAt,
         "signature_changed_at" to e.signatureChangedAt,
         "updated_at" to e.updatedAt,
+        // 形式の版 2 から。「入れてすぐ消した」でない行には書かない（読む時は、ない時は false）
+        "quick_removed" to e.quickRemoved.takeIf { it },
+        "removed_from" to e.removedFrom,
     )
 
     fun event(e: AppEventEntity): Row = row(
@@ -105,6 +108,8 @@ object FileRows {
         "old_provisional_name" to e.oldProvisionalName,
         "new_provisional_name" to e.newProvisionalName,
         "operation_id" to e.operationId,
+        // 形式の版 2 から
+        "occurred_from" to e.occurredFrom,
     )
 
     fun policy(e: AppPolicyEntity): Row = row(
@@ -126,22 +131,35 @@ object FileRows {
     /** null の項目を除く。 */
     private fun row(vararg pairs: Pair<String, Any?>): Row = pairs.mapNotNull { (name, value) -> value?.let { name to it } }
 
-    // ---- 1行 → 表の行（必要な項目がない・形が違う・知らない値なら InvalidFileException） ----
+    // ---- 1行 → 表の行 ----
+    //
+    // 必要な項目がない・形が違う → InvalidFileException（ファイル全体を AppWatch のファイルでないとする）。
+    // 知らない項目 → 読み飛ばして [stats] に数える。
+    // 知らない値 → その値の意味で決める：なくても困らない値は「なし」や初期値にして数える。
+    //   行の意味が変わってしまう値（アプリの種類・確認状態・変化の種類）は、その行を読み飛ばす（UnknownValueException）。
 
-    fun deviceOf(map: Map<String, Any?>): DeviceInfo {
-        val f = Fields(map)
+    fun deviceOf(map: Map<String, Any?>, stats: ReadStats = ReadStats()): DeviceInfo {
+        val f = Fields(map, "device", stats)
         return DeviceInfo(id = f.str("id"), model = f.str("model"), osVersion = f.str("os_version"), sdkInt = f.int("sdk_int"), appVersion = f.str("app_version"))
+            .also { f.finish() }
     }
 
-    fun settingsOf(map: Map<String, Any?>): TransferSettings {
-        val f = Fields(map)
-        val interval = f.int("check_interval_minutes")
-        if (CheckInterval.entries.none { it.minutes == interval }) throw InvalidFileException("チェック間隔の値が違います: $interval")
-        return TransferSettings(checkIntervalMinutes = interval, themeMode = f.enum<ThemeMode>("theme_mode"))
+    fun settingsOf(map: Map<String, Any?>, stats: ReadStats = ReadStats()): TransferSettings {
+        val f = Fields(map, "settings", stats)
+        val interval = f.int("check_interval_minutes").let { value ->
+            if (CheckInterval.entries.any { it.minutes == value }) {
+                value
+            } else {
+                stats.unknownValue("settings", "check_interval_minutes", value.toString())
+                CheckInterval.DEFAULT.minutes
+            }
+        }
+        return TransferSettings(checkIntervalMinutes = interval, themeMode = f.enumOr("theme_mode", ThemeMode.SYSTEM))
+            .also { f.finish() }
     }
 
-    fun baselineOf(map: Map<String, Any?>): BaselineAppEntity {
-        val f = Fields(map)
+    fun baselineOf(map: Map<String, Any?>, stats: ReadStats = ReadStats()): BaselineAppEntity {
+        val f = Fields(map, "baseline_app", stats)
         return BaselineAppEntity(
             datasetId = "",
             packageName = f.str("package_name"),
@@ -149,8 +167,8 @@ object FileRows {
             name = f.str("name"),
             versionName = f.strOrNull("version_name"),
             versionCode = f.long("version_code"),
-            kind = f.enum<AppKind>("kind"),
-            source = f.enum<InstallSource>("source"),
+            kind = f.enumOrSkip<AppKind>("kind"),
+            source = f.enumOr("source", InstallSource.UNKNOWN),
             installerPackage = f.strOrNull("installer_package"),
             initiatingPackage = f.strOrNull("initiating_package"),
             isEnabled = f.bool("is_enabled"),
@@ -158,19 +176,19 @@ object FileRows {
             signerSha256 = f.strings("signer_sha256"),
             firstInstallTime = f.long("first_install_time"),
             lastUpdateTime = f.long("last_update_time"),
-        )
+        ).also { f.finish() }
     }
 
-    fun currentOf(map: Map<String, Any?>): AppCurrentEntity {
-        val f = Fields(map)
+    fun currentOf(map: Map<String, Any?>, stats: ReadStats = ReadStats()): AppCurrentEntity {
+        val f = Fields(map, "app_current", stats)
         return AppCurrentEntity(
             datasetId = "",
             packageName = f.str("package_name"),
             name = f.str("name"),
             versionName = f.strOrNull("version_name"),
             versionCode = f.long("version_code"),
-            kind = f.enum<AppKind>("kind"),
-            source = f.enum<InstallSource>("source"),
+            kind = f.enumOrSkip<AppKind>("kind"),
+            source = f.enumOr("source", InstallSource.UNKNOWN),
             installerPackage = f.strOrNull("installer_package"),
             initiatingPackage = f.strOrNull("initiating_package"),
             isEnabled = f.bool("is_enabled"),
@@ -185,16 +203,22 @@ object FileRows {
             reinstalledAt = f.longOrNull("reinstalled_at"),
             signatureChangedAt = f.longOrNull("signature_changed_at"),
             updatedAt = f.long("updated_at"),
-        )
+            // 形式の版 2 から（版 1 のファイルにはないので、ない時は「入れてすぐ消した」ではない）
+            quickRemoved = f.boolOrNull("quick_removed") ?: false,
+            removedFrom = f.longOrNull("removed_from"),
+        ).also { f.finish() }
     }
 
-    fun eventOf(map: Map<String, Any?>): AppEventEntity {
-        val f = Fields(map)
+    fun eventOf(map: Map<String, Any?>, stats: ReadStats = ReadStats()): AppEventEntity {
+        val f = Fields(map, "app_event", stats)
+        // 知らない変化の種類（新しい版のアプリが書いたもの）は、その行を読み飛ばす
+        val type = ChangeType.fromName(f.str("type"))
+        if (type == ChangeType.UNKNOWN) throw UnknownValueException("app_event.type")
         return AppEventEntity(
             id = 0,
             datasetId = "",
             occurredAt = f.long("occurred_at"),
-            type = f.enum<ChangeType>("type"),
+            type = type,
             packageName = f.str("package_name"),
             name = f.str("name"),
             versionName = f.strOrNull("version_name"),
@@ -214,42 +238,47 @@ object FileRows {
             oldProvisionalName = f.strOrNull("old_provisional_name"),
             newProvisionalName = f.strOrNull("new_provisional_name"),
             operationId = f.strOrNull("operation_id"),
-        )
+            // 形式の版 2 から
+            occurredFrom = f.longOrNull("occurred_from"),
+        ).also { f.finish() }
     }
 
-    fun policyOf(map: Map<String, Any?>): AppPolicyEntity {
-        val f = Fields(map)
+    fun policyOf(map: Map<String, Any?>, stats: ReadStats = ReadStats()): AppPolicyEntity {
+        val f = Fields(map, "app_policy", stats)
         return AppPolicyEntity(
             datasetId = "",
             packageName = f.str("package_name"),
-            reviewStatus = f.enum<ReviewStatus>("review_status"),
+            reviewStatus = f.enumOrSkip<ReviewStatus>("review_status"),
             adminMemo = f.strOrNull("admin_memo"),
             isPreRegistered = f.bool("is_pre_registered"),
             provisionalName = f.strOrNull("provisional_name"),
             statusReason = f.enumOrNull<StatusChangeReason>("status_reason"),
             updatedAt = f.long("updated_at"),
-        )
+        ).also { f.finish() }
     }
 
-    fun scanDayOf(map: Map<String, Any?>): ScanDailyEntity {
-        val f = Fields(map)
+    fun scanDayOf(map: Map<String, Any?>, stats: ReadStats = ReadStats()): ScanDailyEntity {
+        val f = Fields(map, "scan_daily", stats)
         return ScanDailyEntity(datasetId = "", date = f.str("date"), count = f.int("count"), lastAt = f.long("last_at"))
+            .also { f.finish() }
     }
 
     // ---- 先頭の項目の判断 ----
 
     /** 先頭の項目（形式の名前と版）を読んだ後の判断。 */
     sealed interface Header {
-        data object Ok : Header
+        /** 読む。[isNewer] なら、このアプリより新しい版で書き出されたファイル（読める所だけ読む） */
+        data class Ok(val isNewer: Boolean = false) : Header
         data object NotAppWatch : Header
-        data class TooNew(val version: Int) : Header
     }
 
-    /** 形式の名前が違えば AppWatch のファイルではない。版がこのアプリより新しければ取り込まない（記録の部分は読まない）。 */
+    /**
+     * 形式の名前が違えば AppWatch のファイルではない。
+     * 版がこのアプリより新しくても弾かず、読める所だけ読む（知らない項目・値は読み飛ばす）。
+     */
     fun checkHeader(format: String?, version: Int): Header = when {
         format != AppWatchFile.FORMAT_NAME || version < 1 -> Header.NotAppWatch
-        version > AppWatchFile.CURRENT_VERSION -> Header.TooNew(version)
-        else -> Header.Ok
+        else -> Header.Ok(isNewer = version > AppWatchFile.CURRENT_VERSION)
     }
 
     // ---- 中身の確かめ ----
@@ -277,16 +306,31 @@ object FileRows {
         }
     }
 
-    /** 読んだ1行の値。必要な項目がない・形が違うときは [InvalidFileException]。 */
-    private class Fields(private val map: Map<String, Any?>) {
+    /**
+     * 読んだ1行の値。必要な項目がない・形が違うときは [InvalidFileException]。
+     * 読んだ項目の名前を覚え、[finish] で読まなかった（知らない）項目を [stats] に数える。
+     */
+    private class Fields(private val map: Map<String, Any?>, private val section: String, private val stats: ReadStats) {
+        private val used = HashSet<String>()
+
+        private fun get(name: String): Any? {
+            used += name
+            return map[name]
+        }
+
+        /** 知らない項目（このアプリが読まなかった項目）を数える。 */
+        fun finish() {
+            (map.keys - used).forEach { stats.unknownField(section, it) }
+        }
+
         fun str(name: String): String = strOrNull(name) ?: throw InvalidFileException("$name がありません")
-        fun strOrNull(name: String): String? = when (val v = map[name]) {
+        fun strOrNull(name: String): String? = when (val v = get(name)) {
             null -> null
             is String -> v
             else -> throw InvalidFileException("$name が文字ではありません")
         }
         fun long(name: String): Long = longOrNull(name) ?: throw InvalidFileException("$name がありません")
-        fun longOrNull(name: String): Long? = when (val v = map[name]) {
+        fun longOrNull(name: String): Long? = when (val v = get(name)) {
             null -> null
             is Long -> v
             else -> throw InvalidFileException("$name が数ではありません")
@@ -297,22 +341,68 @@ object FileRows {
             return v.toInt()
         }
         fun bool(name: String): Boolean = boolOrNull(name) ?: throw InvalidFileException("$name がありません")
-        fun boolOrNull(name: String): Boolean? = when (val v = map[name]) {
+        fun boolOrNull(name: String): Boolean? = when (val v = get(name)) {
             null -> null
             is Boolean -> v
             else -> throw InvalidFileException("$name が true／false ではありません")
         }
-        fun strings(name: String): List<String> = when (val v = map[name]) {
+        fun strings(name: String): List<String> = when (val v = get(name)) {
             null -> emptyList()
             is List<*> -> v.map { it as? String ?: throw InvalidFileException("$name に文字でない値があります") }
             else -> throw InvalidFileException("$name が配列ではありません")
         }
-        inline fun <reified T : Enum<T>> enum(name: String): T = enumOrNull<T>(name) ?: throw InvalidFileException("$name がありません")
-        inline fun <reified T : Enum<T>> enumOrNull(name: String): T? = strOrNull(name)?.let { value ->
-            enumValues<T>().firstOrNull { it.name == value } ?: throw InvalidFileException("$name の値を知りません: $value")
+
+        /** 必要な値。知らない値なら、その行を読み飛ばす（行の意味が変わってしまう値に使う）。 */
+        inline fun <reified T : Enum<T>> enumOrSkip(name: String): T {
+            val value = str(name)
+            return enumValues<T>().firstOrNull { it.name == value } ?: throw UnknownValueException("$section.$name")
         }
-        inline fun <reified T : Enum<T>> enums(name: String): Set<T> = strings(name).mapTo(LinkedHashSet()) { value ->
-            enumValues<T>().firstOrNull { it.name == value } ?: throw InvalidFileException("$name の値を知りません: $value")
+
+        /** 必要な値。知らない値なら [default] にして数える。 */
+        inline fun <reified T : Enum<T>> enumOr(name: String, default: T): T {
+            val value = str(name)
+            return enumValues<T>().firstOrNull { it.name == value } ?: default.also { stats.unknownValue(section, name, value) }
+        }
+
+        /** なくてもよい値。知らない値なら「なし」にして数える。 */
+        inline fun <reified T : Enum<T>> enumOrNull(name: String): T? = strOrNull(name)?.let { value ->
+            enumValues<T>().firstOrNull { it.name == value } ?: null.also { stats.unknownValue(section, name, value) }
+        }
+
+        /** 値の組。知らない値は除いて数える。 */
+        inline fun <reified T : Enum<T>> enums(name: String): Set<T> = strings(name).mapNotNullTo(LinkedHashSet()) { value ->
+            enumValues<T>().firstOrNull { it.name == value } ?: null.also { stats.unknownValue(section, name, value) }
         }
     }
 }
+
+/**
+ * 読み飛ばした情報（仕様書 7章）。取り込みの確認の画面に数を出す。
+ * 数え方：知らない項目は「表と項目の名前」ごとに1つ（同じ項目が何行にあっても1つ）、知らない値は「表・項目・値」ごとに1つ、
+ * 読み飛ばした行は1行ごとに1つ、知らない表（ファイルの一番外の知らない項目）は1つずつ。
+ */
+class ReadStats {
+    private val unknown = LinkedHashSet<String>()
+
+    /** 読み飛ばした行の数 */
+    var skippedRows: Int = 0
+        private set
+
+    fun unknownField(section: String, name: String) {
+        unknown += "$section.$name"
+    }
+
+    fun unknownValue(section: String, name: String, value: String) {
+        unknown += "$section.$name=$value"
+    }
+
+    fun skipRow() {
+        skippedRows++
+    }
+
+    /** 読み飛ばした情報の数（取り込みの確認の画面に出す） */
+    val count: Int get() = unknown.size + skippedRows
+}
+
+/** 行の意味が変わってしまう知らない値があるので、その行を読み飛ばす（ファイル全体は弾かない）。 */
+class UnknownValueException(message: String) : Exception(message)

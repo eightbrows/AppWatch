@@ -85,6 +85,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.sp
 import io.github.eightbrows.appwatch.ui.components.DateForm
 import io.github.eightbrows.appwatch.ui.components.formatDate
+import io.github.eightbrows.appwatch.ui.components.formatDateRange
 import io.github.eightbrows.appwatch.ui.components.withDaysAgo
 import androidx.compose.ui.text.AnnotatedString
 import io.github.eightbrows.appwatch.data.history.DateRange
@@ -257,6 +258,7 @@ private fun shareTexts(r: Resources) = HistoryShareTexts(
         ChangeType.DISABLED to r.getString(R.string.history_type_disabled),
         ChangeType.SIGNATURE_CHANGED to r.getString(R.string.history_type_signature),
         ChangeType.RESET to r.getString(R.string.history_type_reset),
+        ChangeType.QUICK_REMOVED to r.getString(R.string.history_type_quick_removed),
     ),
     markFormat = r.getString(R.string.history_share_mark),
     reinstallSuffix = r.getString(R.string.history_share_reinstall),
@@ -273,6 +275,7 @@ private fun shareTexts(r: Resources) = HistoryShareTexts(
     ),
     signatureNote = r.getString(R.string.history_signature_note),
     resetText = r.getString(R.string.history_reset_text),
+    rangeFormat = r.getString(R.string.date_range),
 )
 
 private fun HistoryKind.labelRes(): Int = when (this) {
@@ -652,13 +655,22 @@ private fun ChangeRow(
                     if (change.type == ChangeType.ADDED && change.isReinstall) ReinstallBadge()
                 }
                 HistoryRules.versionText(change, texts)?.let { RowDetail(it) }
-                Text(
-                    text = change.packageName,
-                    style = MaterialTheme.typography.bodySmall,
-                    fontFamily = FontFamily.Monospace,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                val detected = stringResource(R.string.history_detected, time)
+                // 入れてすぐ消したアプリは名前の代わりにパッケージ名なので、パッケージ名を重ねて出さない
+                if (change.name != change.packageName) {
+                    Text(
+                        text = change.packageName,
+                        style = MaterialTheme.typography.bodySmall,
+                        fontFamily = FontFamily.Monospace,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                // 時刻が幅でしか分からない（A で拾った）時は「11/27(金) 10:00〜22:00 の間」
+                val from = change.occurredFrom
+                val detected = if (from != null) {
+                    stringResource(R.string.history_quick_range, formatDateRange(from, change.occurredAt))
+                } else {
+                    stringResource(R.string.history_detected, time)
+                }
                 val extra = when (change.type) {
                     ChangeType.ADDED, ChangeType.UPDATED -> change.source?.let { texts.sourceLabels[it] }
                     ChangeType.SIGNATURE_CHANGED -> texts.signatureNote
@@ -732,7 +744,7 @@ private fun typeColors(type: ChangeType): Pair<Color, Color> {
     val scheme = MaterialTheme.colorScheme
     return when (type) {
         ChangeType.ADDED -> scheme.primary to scheme.onPrimary
-        ChangeType.REMOVED -> colors.warningStrong to Color.White
+        ChangeType.REMOVED, ChangeType.QUICK_REMOVED -> colors.warningStrong to Color.White
         ChangeType.UPDATED -> scheme.secondary to scheme.onSecondary
         ChangeType.ENABLED -> colors.ok to colors.onOk
         ChangeType.DISABLED -> colors.unconfirmed to Color.White
@@ -747,7 +759,7 @@ private fun TypeBadge(type: ChangeType) {
     val (container, content) = typeColors(type)
     val symbol = when (type) {
         ChangeType.ADDED -> R.string.history_symbol_added
-        ChangeType.REMOVED -> R.string.history_symbol_removed
+        ChangeType.REMOVED, ChangeType.QUICK_REMOVED -> R.string.history_symbol_removed
         ChangeType.UPDATED -> R.string.history_symbol_updated
         ChangeType.ENABLED -> R.string.mark_ok
         ChangeType.DISABLED -> R.string.history_symbol_disabled
@@ -776,6 +788,7 @@ private fun TypeLabel(type: ChangeType) {
         ChangeType.ENABLED -> R.string.history_type_enabled
         ChangeType.DISABLED -> R.string.history_type_disabled
         ChangeType.SIGNATURE_CHANGED -> R.string.history_type_signature
+        ChangeType.QUICK_REMOVED -> R.string.history_type_quick_removed
         else -> R.string.history_type_reset
     }
     Text(

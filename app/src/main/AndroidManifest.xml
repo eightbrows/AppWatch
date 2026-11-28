@@ -68,6 +68,17 @@
                 android:resource="@xml/appwatch_widget_info" />
         </receiver>
 
+        <!-- アプリが完全に削除された知らせを受け取る（チェックとチェックの間に入れて消したアプリを拾う）。
+             Android 8 以降でもマニフェストで受け取れる例外の知らせ。システムだけが送れる -->
+        <receiver
+            android:name=".data.apps.PackageRemovedReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.PACKAGE_FULLY_REMOVED" />
+                <data android:scheme="package" />
+            </intent-filter>
+        </receiver>
+
         <!-- アプリの削除の結果を受け取る（本アプリの中だけ。PackageInstaller から届く） -->
         <receiver
             android:name=".data.system.UninstallResultReceiver"

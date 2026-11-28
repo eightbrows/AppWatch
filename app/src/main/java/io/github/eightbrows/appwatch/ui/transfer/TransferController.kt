@@ -39,7 +39,6 @@ sealed interface ExportResult {
 sealed interface OpenResult {
     data class Ready(val candidate: ImportCandidate) : OpenResult
     data object NotAppWatch : OpenResult
-    data class TooNew(val version: Int) : OpenResult
     data object CannotOpen : OpenResult
 }
 
@@ -50,6 +49,10 @@ data class ImportCandidate(
     val defaultName: String,
     val isOwnFile: Boolean,
     val canViewOnly: Boolean,
+    /** 読み飛ばした情報の数（知らない項目・値・行）。0 なら出さない */
+    val skippedCount: Int = 0,
+    /** このアプリより新しい版で書き出されたファイル（読める所だけ読んだ） */
+    val isNewerVersion: Boolean = false,
 )
 
 /** 書き出し・取り込みの後に、次の画面で出すお知らせ。 */
@@ -144,11 +147,12 @@ class TransferController(context: Context) {
                         defaultName = ImportRules.defaultName(file, imported),
                         isOwnFile = ImportRules.isOwnFile(file, localId),
                         canViewOnly = ImportRules.canViewOnly(file, localId),
+                        skippedCount = result.skippedCount,
+                        isNewerVersion = result.isNewerVersion,
                     ),
                 )
             }
             ReadResult.NotAppWatch -> OpenResult.NotAppWatch
-            is ReadResult.TooNew -> OpenResult.TooNew(result.version)
         }
     }
 

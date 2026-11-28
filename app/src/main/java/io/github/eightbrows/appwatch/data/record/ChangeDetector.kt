@@ -67,7 +67,7 @@ object ChangeDetector {
         // 端末から消えたアプリ（記録は「端末にない」として残す）
         for (before in previous) {
             if (before.isPresent && before.packageName !in scannedPackages) {
-                changedApps += before.copy(isPresent = false, removedAt = now, updatedAt = now)
+                changedApps += before.copy(isPresent = false, removedAt = now, removedFrom = null, quickRemoved = false, updatedAt = now)
                 changes += AppChange(
                     type = ChangeType.REMOVED,
                     packageName = before.packageName,
@@ -229,6 +229,7 @@ object ChangeDetector {
         ChangeType.ENABLED, ChangeType.DISABLED -> 4
         ChangeType.SIGNATURE_CHANGED -> 5
         ChangeType.STATUS_CHANGED -> 6
-        ChangeType.MEMO_CHANGED, ChangeType.PRE_REGISTERED, ChangeType.UNREGISTERED -> 7
+        ChangeType.QUICK_REMOVED -> 1
+        ChangeType.MEMO_CHANGED, ChangeType.PRE_REGISTERED, ChangeType.UNREGISTERED, ChangeType.UNKNOWN -> 7
     }
 }

@@ -41,6 +41,13 @@ data class TrackedApp(
     val signatureChangedAt: Long?,
     /** この行の内容が最後に変わった時刻 */
     val updatedAt: Long,
+    /**
+     * チェックとチェックの間に入って消えた（「入れてすぐ消した」）のを見つけた行か。
+     * チェックで一度も見ていないアプリは、名前の代わりにパッケージ名を持ち、版・署名・入手元などは分からない
+     */
+    val quickRemoved: Boolean = false,
+    /** 消えた時刻が幅でしか分からない時の、幅の始まり（終わりは [removedAt]）。時刻が分かれば null */
+    val removedFrom: Long? = null,
 ) {
     /**
      * 画面に出す警告（仕様書 4章）。開発用の署名・署名が変わった・再インストールは種類で区別しない。
@@ -68,6 +75,24 @@ enum class ChangeType {
 
     /** 事前登録の解除（事前登録の印・確認状態・管理者メモ・仮のアプリ名を外す） */
     UNREGISTERED,
+
+    /**
+     * チェックとチェックの間に入って消えたアプリ（入れてすぐ消した）。分かるのはパッケージ名と時刻（または幅）だけ。
+     * 時刻が幅の時は、[AppChange.occurredFrom]〜[AppChange.occurredAt]。
+     */
+    QUICK_REMOVED,
+
+    /**
+     * 記録やファイルにあった、このアプリが知らない種類（新しい版のアプリが書いたもの）。読んでも落ちないように使う。
+     * 画面の一覧（履歴と比較）には出さず、アプリの詳細の「これまでの経緯」では「その他の変化」として出す
+     */
+    UNKNOWN,
+    ;
+
+    companion object {
+        /** 名前から種類を読む。知らない名前は [UNKNOWN]。 */
+        fun fromName(name: String): ChangeType = entries.firstOrNull { it.name == name } ?: UNKNOWN
+    }
 }
 
 /** 確認状態が変わった理由。 */
@@ -117,6 +142,8 @@ data class AppChange(
     val newProvisionalName: String? = null,
     /** まとめて行った操作の番号（「元に戻す」で一括操作を1回として扱うため）。なければ null */
     val operationId: String? = null,
+    /** 時刻が幅でしか分からない変化（入れてすぐ消した）の、幅の始まり。終わりは [occurredAt]。それ以外は null */
+    val occurredFrom: Long? = null,
 )
 
 /** 管理者の設定（app_policy の1行に相当）。アンインストール後も残す。 */

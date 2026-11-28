@@ -113,6 +113,10 @@ data class AppCurrentEntity(
     @ColumnInfo(name = "reinstalled_at") val reinstalledAt: Long?,
     @ColumnInfo(name = "signature_changed_at") val signatureChangedAt: Long?,
     @ColumnInfo(name = "updated_at") val updatedAt: Long,
+    /** 入れてすぐ消した（チェックとチェックの間に入って消えた）のを見つけた行か（版 2 で足した） */
+    @ColumnInfo(name = "quick_removed", defaultValue = "0") val quickRemoved: Boolean = false,
+    /** 消えた時刻が幅でしか分からない時の、幅の始まり（終わりは removed_at）。版 2 で足した */
+    @ColumnInfo(name = "removed_from") val removedFrom: Long? = null,
 )
 
 /** app_event：変化の記録（追記のみ）。 */
@@ -158,6 +162,8 @@ data class AppEventEntity(
     @ColumnInfo(name = "old_provisional_name") val oldProvisionalName: String?,
     @ColumnInfo(name = "new_provisional_name") val newProvisionalName: String?,
     @ColumnInfo(name = "operation_id") val operationId: String?,
+    /** 時刻が幅でしか分からない変化（入れてすぐ消した）の、幅の始まり（終わりは occurred_at）。版 2 で足した */
+    @ColumnInfo(name = "occurred_from") val occurredFrom: Long? = null,
 )
 
 /** app_policy：管理者の設定。アンインストール後も残す。 */

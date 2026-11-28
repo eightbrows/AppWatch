@@ -5,7 +5,7 @@ import android.os.Build
 import android.util.Log
 import io.github.eightbrows.appwatch.data.apps.AppClassifier
 import io.github.eightbrows.appwatch.data.apps.PackageScanner
-import io.github.eightbrows.appwatch.data.apps.ChangedPackagesProbe
+import io.github.eightbrows.appwatch.data.apps.ChangedPackagesReader
 import io.github.eightbrows.appwatch.data.db.AppWatchDatabase
 import io.github.eightbrows.appwatch.data.record.CheckRunner
 import io.github.eightbrows.appwatch.data.record.DeviceEnvironment
@@ -69,11 +69,11 @@ class AppWatchApplication : Application() {
             isAutomaticCheckAllowed = { settingsRepository.setupState.first().completed },
             onRecorded = { outcome ->
                 if (BuildConfig.DEBUG) logOutcome(outcome)
-                // 【ステップ34の試し】開発版だけ、変化したパッケージの問い合わせ（getChangedPackages）をログに出す。正式版では何もしない
-                ChangedPackagesProbe.afterCheck(this@AppWatchApplication)
                 // チェックのあとウィジェットを更新する（アプリを開いたときのチェックも含む）
                 appScope.launch { AppWatchWidget.updateAll(this@AppWatchApplication) }
             },
+            // 前回のチェックから変化したパッケージの問い合わせ（チェックの間に入れて消したアプリを拾う A）
+            changedPackages = ChangedPackagesReader(this, settingsRepository),
         )
     }
 

@@ -21,7 +21,7 @@ import java.util.zip.GZIPOutputStream
  *
  * JSON の形（項目の名前は表の列の名前と同じ。値が null の項目は書かない）：
  * ```
- * {"format":"appwatch","version":1,"exported_at":…,
+ * {"format":"appwatch","version":2,"exported_at":…,
  *  "device":{"id":…,"model":…,"os_version":…,"sdk_int":…,"app_version":…},
  *  "settings":{"check_interval_minutes":30,"theme_mode":"SYSTEM"},
  *  "baseline_app":[…],"app_current":[…],"app_event":[…],"app_policy":[…],"scan_daily":[…]}
@@ -82,8 +82,9 @@ object AppWatchFileCodec {
 
     /**
      * [input] を読む。[input] は閉じない。
-     * gzip でない・JSON でない・形式の名前が違う・必要な項目がない・知らない値がある → [ReadResult.NotAppWatch]。
-     * 形式の版がこのアプリより新しい → [ReadResult.TooNew]（記録の部分は読まない）。
+     * gzip でない・JSON でない・形式の名前が違う・必要な項目がない・形が違う → [ReadResult.NotAppWatch]。
+     * 知らない項目・知らない値は弾かずに読み飛ばし、数を [ReadResult.Success.skippedCount] に入れる（[FileRows]）。
+     * 形式の版がこのアプリより新しくても、読める所だけ読む（[ReadResult.Success.isNewerVersion]）。
      */
     fun read(input: InputStream): ReadResult {
         val buffered = BufferedInputStream(input)
@@ -114,11 +115,11 @@ object AppWatchFileCodec {
         val format = json.nextString()
         if (!json.hasNext() || json.nextName() != "version" || json.peek() != JsonToken.NUMBER) return ReadResult.NotAppWatch
         val version = json.nextInt()
-        when (val header = FileRows.checkHeader(format, version)) {
+        val isNewer = when (val header = FileRows.checkHeader(format, version)) {
             FileRows.Header.NotAppWatch -> return ReadResult.NotAppWatch
-            is FileRows.Header.TooNew -> return ReadResult.TooNew(header.version)
-            FileRows.Header.Ok -> Unit
+            is FileRows.Header.Ok -> header.isNewer
         }
+        val stats = ReadStats()
         var exportedAt: Long? = null
         var device: DeviceInfo? = null
         var settings: TransferSettings? = null
@@ -127,14 +128,18 @@ object AppWatchFileCodec {
         while (json.hasNext()) {
             when (val name = json.nextName()) {
                 "exported_at" -> exportedAt = readValue(json) as? Long ?: throw InvalidFileException("exported_at が数ではありません")
-                "device" -> device = FileRows.deviceOf(readRow(json))
-                "settings" -> settings = FileRows.settingsOf(readRow(json))
-                "baseline_app" -> content = content.copy(baseline = readArray(json, FileRows::baselineOf)).also { seen += name }
-                "app_current" -> content = content.copy(current = readArray(json, FileRows::currentOf)).also { seen += name }
-                "app_event" -> content = content.copy(events = readArray(json, FileRows::eventOf)).also { seen += name }
-                "app_policy" -> content = content.copy(policies = readArray(json, FileRows::policyOf)).also { seen += name }
-                "scan_daily" -> content = content.copy(scanDays = readArray(json, FileRows::scanDayOf)).also { seen += name }
-                else -> json.skipValue() // 知らない項目は読み飛ばす
+                "device" -> device = FileRows.deviceOf(readRow(json), stats)
+                "settings" -> settings = FileRows.settingsOf(readRow(json), stats)
+                "baseline_app" -> content = content.copy(baseline = readArray(json, stats, FileRows::baselineOf)).also { seen += name }
+                "app_current" -> content = content.copy(current = readArray(json, stats, FileRows::currentOf)).also { seen += name }
+                "app_event" -> content = content.copy(events = readArray(json, stats, FileRows::eventOf)).also { seen += name }
+                "app_policy" -> content = content.copy(policies = readArray(json, stats, FileRows::policyOf)).also { seen += name }
+                "scan_daily" -> content = content.copy(scanDays = readArray(json, stats, FileRows::scanDayOf)).also { seen += name }
+                // 知らない項目（新しい版で足した表など）は読み飛ばして数える
+                else -> {
+                    json.skipValue()
+                    stats.unknownField("file", name)
+                }
             }
         }
         json.endObject()
@@ -149,13 +154,21 @@ object AppWatchFileCodec {
             content = content,
         )
         FileRows.validate(file)
-        return ReadResult.Success(FileMigrations.toCurrent(file))
+        return ReadResult.Success(FileMigrations.toCurrent(file), skippedCount = stats.count, isNewerVersion = isNewer)
     }
 
-    private fun <T> readArray(json: JsonReader, build: (Map<String, Any?>) -> T): List<T> {
+    /** 表の行を読む。行の意味が変わる知らない値のある行（[UnknownValueException]）は読み飛ばして数える。 */
+    private fun <T> readArray(json: JsonReader, stats: ReadStats, build: (Map<String, Any?>, ReadStats) -> T): List<T> {
         val list = ArrayList<T>()
         json.beginArray()
-        while (json.hasNext()) list += build(readRow(json))
+        while (json.hasNext()) {
+            val row = readRow(json)
+            try {
+                list += build(row, stats)
+            } catch (e: UnknownValueException) {
+                stats.skipRow()
+            }
+        }
         json.endArray()
         return list
     }
@@ -172,7 +185,10 @@ object AppWatchFileCodec {
         return map
     }
 
-    /** 文字・数（整数）・true/false・null・文字の配列。それ以外は読み飛ばして null。 */
+    /**
+     * 文字・数（整数）・true/false・null・文字の配列。それ以外は読み飛ばして null。
+     * 配列の中の文字でない値は null にする（知らない項目なら読み飛ばされ、知っている項目なら形の誤りになる）。
+     */
     private fun readValue(json: JsonReader): Any? = when (json.peek()) {
         JsonToken.STRING -> json.nextString()
         JsonToken.NUMBER -> json.nextLong()
@@ -182,7 +198,12 @@ object AppWatchFileCodec {
             val list = ArrayList<Any?>()
             json.beginArray()
             while (json.hasNext()) {
-                list += if (json.peek() == JsonToken.STRING) json.nextString() else throw InvalidFileException("配列に文字でない値があります")
+                list += if (json.peek() == JsonToken.STRING) {
+                    json.nextString()
+                } else {
+                    json.skipValue()
+                    null
+                }
             }
             json.endArray()
             list
