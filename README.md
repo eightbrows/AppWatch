@@ -45,6 +45,7 @@ Android 8.0 以上
 
 ### 資料
 
+- 使い方（基本）：[docs/manual.md](docs/manual.md)
 - 仕様書：[docs/spec.md](docs/spec.md)
 - 公式サイト：https://eightbrows.github.io/
 
