@@ -113,6 +113,8 @@ class AppWatchFileCodecInstrumentedTest {
             policies = listOf(
                 AppPolicyEntity("", "a.b", ReviewStatus.CAUTION, "メモ", isPreRegistered = false, provisionalName = null, statusReason = StatusChangeReason.ADMIN, updatedAt = 7),
                 AppPolicyEntity("", "gone.app", ReviewStatus.CAUTION, null, isPreRegistered = true, provisionalName = "消えたアプリ", statusReason = null, updatedAt = 8),
+                // 要注意（対応済み）。入れ直されて対応待ちに戻った理由も往復する
+                AppPolicyEntity("", "quick.app", ReviewStatus.CAUTION_HANDLED, "残す", isPreRegistered = false, provisionalName = null, statusReason = StatusChangeReason.REINSTALLED, updatedAt = 9),
             ),
             scanDays = listOf(ScanDailyEntity("", "2026-10-31", 3, 9_000), ScanDailyEntity("", "2026-11-01", 1, 9_500)),
         ),

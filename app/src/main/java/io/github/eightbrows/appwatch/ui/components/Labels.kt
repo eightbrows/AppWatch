@@ -54,6 +54,14 @@ fun ReviewStatus.labelRes(): Int = when (this) {
     ReviewStatus.UNCONFIRMED -> R.string.status_unconfirmed
     ReviewStatus.OK -> R.string.status_ok
     ReviewStatus.CAUTION -> R.string.status_caution
+    ReviewStatus.CAUTION_HANDLED -> R.string.status_caution_handled
+}
+
+/** 見出し・吹き出しなど、組の名前（要注意（対応待ち・対応済み）は「要注意」）。 */
+@StringRes
+fun ReviewStatus.groupLabelRes(): Int = when (this) {
+    ReviewStatus.CAUTION, ReviewStatus.CAUTION_HANDLED -> R.string.status_group_caution
+    else -> labelRes()
 }
 
 @StringRes
@@ -76,6 +84,8 @@ fun FilterItem.labelRes(): Int = when (this) {
     FilterItem.STATUS_UNCONFIRMED -> R.string.filter_item_unconfirmed
     FilterItem.STATUS_CAUTION -> R.string.filter_item_caution
     FilterItem.STATUS_OK -> R.string.filter_item_ok
+    FilterItem.CAUTION_PENDING -> R.string.caution_pending_short
+    FilterItem.CAUTION_HANDLED -> R.string.caution_handled_short
     FilterItem.DEVICE_PRESENT -> R.string.filter_item_present
     FilterItem.ENABLED -> R.string.filter_item_enabled
     FilterItem.DISABLED -> R.string.filter_item_disabled
@@ -100,6 +110,8 @@ fun FilterItem.conditionNameRes(): Int = when (this) {
     FilterItem.STATUS_UNCONFIRMED -> R.string.filter_name_unconfirmed
     FilterItem.STATUS_CAUTION -> R.string.filter_name_caution
     FilterItem.STATUS_OK -> R.string.filter_name_ok
+    FilterItem.CAUTION_PENDING -> R.string.status_caution
+    FilterItem.CAUTION_HANDLED -> R.string.status_caution_handled
     FilterItem.DEVICE_PRESENT -> R.string.filter_name_present
     FilterItem.ENABLED -> R.string.filter_name_enabled
     FilterItem.DISABLED -> R.string.filter_name_disabled

@@ -56,6 +56,11 @@ object ChangeDetector {
                             changedPolicies += policy
                             changes += change
                         }
+                    } else {
+                        reopenHandledCaution(app, policies, now, StatusChangeReason.REINSTALLED)?.let { (policy, change) ->
+                            changedPolicies += policy
+                            changes += change
+                        }
                     }
                 }
 
@@ -146,33 +151,64 @@ object ChangeDetector {
                 changedPolicies += policy
                 changes += change
             }
+        } else if (quicklyReinstalled) {
+            reopenHandledCaution(app, policies, now, StatusChangeReason.REINSTALLED)?.let { (policy, change) ->
+                changedPolicies += policy
+                changes += change
+            }
         }
 
         // 名前・入手元などが変わっただけのときは、変化は記録せず最新の状態だけ直す
         if (after.copy(updatedAt = before.updatedAt) != before) changedApps += after
     }
 
-    /** 署名が変わったアプリの「問題なし」を「未確認」に戻す（仕様書 4章）。要注意・未確認はそのまま。 */
+    /**
+     * 署名が変わったアプリの確認状態を戻す（仕様書 4章）：「問題なし」は「未確認」に、「要注意（対応済み）」は
+     * 「要注意（対応待ち）」に。要注意（対応待ち）・未確認はそのまま。
+     */
     private fun resetStatusForSignatureChange(
         app: InstalledApp,
         policies: Map<String, PolicyState>,
         now: Long,
     ): Pair<PolicyState, AppChange>? {
         val policy = policies[app.packageName] ?: return null
-        if (policy.status != ReviewStatus.OK) return null
-        val reset = policy.copy(
-            status = ReviewStatus.UNCONFIRMED,
-            statusReason = StatusChangeReason.SIGNATURE_CHANGED,
-            updatedAt = now,
-        )
+        val newStatus = when (policy.status) {
+            ReviewStatus.OK -> ReviewStatus.UNCONFIRMED
+            ReviewStatus.CAUTION_HANDLED -> ReviewStatus.CAUTION
+            else -> return null
+        }
+        return statusReset(app, policy, newStatus, now, StatusChangeReason.SIGNATURE_CHANGED)
+    }
+
+    /** 削除したアプリがまた入った時、「要注意（対応済み）」を「要注意（対応待ち）」に戻す（仕様書 4章）。ほかはそのまま。 */
+    private fun reopenHandledCaution(
+        app: InstalledApp,
+        policies: Map<String, PolicyState>,
+        now: Long,
+        reason: StatusChangeReason,
+    ): Pair<PolicyState, AppChange>? {
+        val policy = policies[app.packageName] ?: return null
+        if (policy.status != ReviewStatus.CAUTION_HANDLED) return null
+        return statusReset(app, policy, ReviewStatus.CAUTION, now, reason)
+    }
+
+    /** 確認状態を自動で戻した時の、管理者の設定と経緯の記録。 */
+    private fun statusReset(
+        app: InstalledApp,
+        policy: PolicyState,
+        newStatus: ReviewStatus,
+        now: Long,
+        reason: StatusChangeReason,
+    ): Pair<PolicyState, AppChange> {
+        val reset = policy.copy(status = newStatus, statusReason = reason, updatedAt = now)
         val change = AppChange(
             type = ChangeType.STATUS_CHANGED,
             packageName = app.packageName,
             name = app.name,
             occurredAt = now,
-            oldStatus = ReviewStatus.OK,
-            newStatus = ReviewStatus.UNCONFIRMED,
-            reason = StatusChangeReason.SIGNATURE_CHANGED,
+            oldStatus = policy.status,
+            newStatus = newStatus,
+            reason = reason,
         )
         return reset to change
     }

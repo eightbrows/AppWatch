@@ -54,6 +54,8 @@ class FilterCombinationTest {
         ),
         entry("prereg_absent", null, null, ReviewStatus.CAUTION, present = false, preRegistered = true),
         entry("prereg_installed", AppKind.USER_INSTALLED, InstallSource.GOOGLE_PLAY, ReviewStatus.CAUTION, preRegistered = true),
+        // 要注意（対応済み）
+        entry("user_handled", AppKind.USER_INSTALLED, InstallSource.GOOGLE_PLAY, ReviewStatus.CAUTION_HANDLED),
     )
     private val allIds = rows.map { it.packageName }.toSet()
     private val all = StatusFilter.ALL
@@ -64,22 +66,25 @@ class FilterCombinationTest {
     /** 1つの項目だけをオフにした時に、出なくなる行（ほかの項目はすべてオン）。 */
     private val hiddenWhenOff: Map<FilterItem, Set<String>> = mapOf(
         FilterItem.STATUS_UNCONFIRMED to setOf("pre_unknown", "pre_signature", "user_play"),
-        FilterItem.STATUS_CAUTION to setOf("user_other", "removed", "prereg_absent", "prereg_installed"),
+        // 要注意：対応待ち・対応済みの両方
+        FilterItem.STATUS_CAUTION to setOf("user_other", "removed", "prereg_absent", "prereg_installed", "user_handled"),
+        FilterItem.CAUTION_PENDING to setOf("user_other", "removed", "prereg_absent", "prereg_installed"),
+        FilterItem.CAUTION_HANDLED to setOf("user_handled"),
         FilterItem.STATUS_OK to setOf("sys", "pre_play", "pre_disabled", "user_unknown", "user_disabled"),
         // 導入済：導入済のアプリすべて（その下の状態・警告・種類・入手ごと）
         FilterItem.DEVICE_PRESENT to allIds - "removed" - "prereg_absent",
-        FilterItem.ENABLED to setOf("sys", "pre_play", "pre_unknown", "pre_signature", "user_play", "user_other", "user_unknown", "prereg_installed"),
+        FilterItem.ENABLED to setOf("sys", "pre_play", "pre_unknown", "pre_signature", "user_play", "user_other", "user_unknown", "prereg_installed", "user_handled"),
         // 「無効」をオフにすると、無効にしたアプリが消える
         FilterItem.DISABLED to setOf("pre_disabled", "user_disabled"),
         // 警告は導入済のアプリ全部（後から導入・プリインストール・システム）に効く。警告のないアプリは「なし」
-        FilterItem.WARNING_NONE to setOf("sys", "pre_play", "pre_unknown", "pre_disabled", "user_play", "user_unknown", "user_disabled", "prereg_installed"),
+        FilterItem.WARNING_NONE to setOf("sys", "pre_play", "pre_unknown", "pre_disabled", "user_play", "user_unknown", "user_disabled", "prereg_installed", "user_handled"),
         FilterItem.WARNING_DEBUG to setOf("user_other"),
         FilterItem.WARNING_SIGNATURE to setOf("pre_signature"),
         FilterItem.WARNING_REINSTALL to emptySet(),
         // 後から導入：導入済の後から導入のアプリだけ（削除したアプリは「未導入」の下）
-        FilterItem.KIND_USER to setOf("user_play", "user_other", "user_unknown", "user_disabled", "prereg_installed"),
+        FilterItem.KIND_USER to setOf("user_play", "user_other", "user_unknown", "user_disabled", "prereg_installed", "user_handled"),
         // 入手は導入済の後から導入のアプリだけに効く
-        FilterItem.SOURCE_PLAY to setOf("user_play", "user_disabled", "prereg_installed"),
+        FilterItem.SOURCE_PLAY to setOf("user_play", "user_disabled", "prereg_installed", "user_handled"),
         FilterItem.SOURCE_OTHER to setOf("user_other"),
         FilterItem.SOURCE_UNKNOWN to setOf("user_unknown"),
         FilterItem.KIND_PREINSTALLED to setOf("pre_play", "pre_unknown", "pre_disabled", "pre_signature"),
@@ -139,7 +144,7 @@ class FilterCombinationTest {
         assertEquals(allIds - "user_unknown", visible(all - FilterItem.SOURCE_UNKNOWN))
         // 確認状態：要注意だけ
         assertEquals(
-            setOf("user_other", "removed", "prereg_absent", "prereg_installed"),
+            setOf("user_other", "removed", "prereg_absent", "prereg_installed", "user_handled"),
             visible(all - FilterItem.STATUS_UNCONFIRMED - FilterItem.STATUS_OK),
         )
     }
@@ -194,7 +199,7 @@ class FilterCombinationTest {
         // 「Google Play 以外」をオフにしてから「後から導入」を外し、戻す
         val childOff = all - FilterItem.SOURCE_OTHER
         val parentOff = StatusFilter.toggle(childOff, FilterItem.KIND_USER)
-        assertEquals(allIds - setOf("user_play", "user_other", "user_unknown", "user_disabled", "prereg_installed"), visible(parentOff))
+        assertEquals(allIds - setOf("user_play", "user_other", "user_unknown", "user_disabled", "prereg_installed", "user_handled"), visible(parentOff))
         assertEquals(false, StatusFilter.isActive(FilterItem.SOURCE_PLAY, parentOff))
         val back = StatusFilter.toggle(parentOff, FilterItem.KIND_USER)
         assertEquals(childOff, back)
@@ -245,20 +250,23 @@ class FilterCombinationTest {
     @Test
     fun counts_areByAttributeOnly() {
         val counts = StatusFilter.counts(rows)
-        assertEquals(10, counts[FilterItem.DEVICE_PRESENT])
+        assertEquals(11, counts[FilterItem.DEVICE_PRESENT])
         assertEquals(2, counts[FilterItem.DEVICE_ABSENT])
         assertEquals(2, counts[FilterItem.DISABLED])
-        assertEquals(5, counts[FilterItem.KIND_USER])
-        assertEquals(3, counts[FilterItem.SOURCE_PLAY])
+        assertEquals(6, counts[FilterItem.KIND_USER])
+        assertEquals(4, counts[FilterItem.SOURCE_PLAY])
         assertEquals(1, counts[FilterItem.SOURCE_OTHER])
-        // 警告は導入済の全種類で数える（10件のうち、警告があるのは user_other と pre_signature）
-        assertEquals(8, counts[FilterItem.WARNING_NONE])
+        // 警告は導入済の全種類で数える（11件のうち、警告があるのは user_other と pre_signature）
+        assertEquals(9, counts[FilterItem.WARNING_NONE])
         assertEquals(1, counts[FilterItem.WARNING_DEBUG])
         assertEquals(1, counts[FilterItem.WARNING_SIGNATURE])
         assertEquals(0, counts[FilterItem.WARNING_REINSTALL])
         assertEquals(4, counts[FilterItem.KIND_PREINSTALLED])
         assertEquals(1, counts[FilterItem.ABSENT_REMOVED])
         assertEquals(1, counts[FilterItem.ABSENT_PRE_REGISTERED])
-        assertEquals(4, counts[FilterItem.STATUS_CAUTION])
+        // 要注意 ＝ 対応待ち ＋ 対応済み
+        assertEquals(5, counts[FilterItem.STATUS_CAUTION])
+        assertEquals(4, counts[FilterItem.CAUTION_PENDING])
+        assertEquals(1, counts[FilterItem.CAUTION_HANDLED])
     }
 }

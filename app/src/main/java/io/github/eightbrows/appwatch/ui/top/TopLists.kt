@@ -29,19 +29,19 @@ data class TopLists(
         return TopLists(cards = cards.filter(match), unconfirmed = unconfirmed.filter(match), all = all.filter(match))
     }
 
-    /** カードのうち要注意のもの（「要注意のアプリ」の見出しの下）。 */
+    /** カードのうち要注意のもの（「要注意のアプリ」の見出しの下）。要注意（対応済み）はカードに出ない。 */
     val cautionCards: List<AppSummary> get() = cards.filter { it.reviewStatus == ReviewStatus.CAUTION }
 
     /** カードのうち要注意以外のもの（新しく入った・署名が変わった・再導入など。「新しく入った・変わったアプリ」の見出しの下）。 */
     val changedCards: List<AppSummary> get() = cards.filter { it.reviewStatus != ReviewStatus.CAUTION }
 
     /**
-     * 「すべて」のタブの組：要注意 → 未確認 → 問題なし（確認状態の画面と同じ分け方）。組の中は [all] の順のまま
-     * （有効なアプリが名前の順、その後に無効のアプリが名前の順）。0件の組は入れない。
+     * 「すべて」のタブの組：要注意（対応待ち・対応済み）→ 未確認 → 問題なし（確認状態の画面と同じ分け方）。
+     * 組の中は [all] の順のまま。0件の組は入れない。
      */
     val allSections: List<Pair<ReviewStatus, List<AppSummary>>>
         get() = listOf(ReviewStatus.CAUTION, ReviewStatus.UNCONFIRMED, ReviewStatus.OK)
-            .map { status -> status to all.filter { it.reviewStatus == status } }
+            .map { status -> status to all.filter { it.reviewStatus.group == status } }
             .filter { (_, apps) -> apps.isNotEmpty() }
 
     /** 「確認が必要」のタブの件数（3つの組の合計）。 */
@@ -69,7 +69,7 @@ data class TopLists(
         /**
          * カードで出すか。署名が変わった警告は「問題なし」にした時点で消える（仕様書 4章）ので、
          * 警告が付いている間は「問題なし」になっていない。
-         * 要注意で無効のアプリは対応が済んだものとして、カードに出さない（「すべて」には出る）。
+         * 要注意（対応済み）と要注意で無効のアプリは対応が済んだものとして、カードに出さない（「すべて」には出る）。
          */
         private fun isCard(app: AppSummary): Boolean =
             !CautionRule.isHandled(app.reviewStatus, app.isEnabled) && (
@@ -83,13 +83,20 @@ data class TopLists(
             compareBy<AppSummary> { cardRank(it) }.thenByDescending { it.installedAt }
 
         /**
-         * 「すべて」の並び：確認状態（要注意 → 未確認 → 問題なし）→ 有効なアプリが先、無効のアプリはその組の一番下 → 名前。
-         * （ステップ28までは、確認状態 → 種類（後から導入 → プリイン → システム）→ 名前だった）
+         * 「すべて」の並び：確認状態の組（要注意 → 未確認 → 問題なし）→ 組の中は、有効（要注意は対応待ち → 対応済み）
+         * → 無効 → 名前。
          */
         internal val AllOrder: Comparator<AppSummary> =
             compareBy<AppSummary> { statusRank(it.reviewStatus) }
-                .thenBy { !it.isEnabled }
+                .thenBy { inGroupRank(it) }
                 .thenBy(String.CASE_INSENSITIVE_ORDER) { it.name }
+
+        /** 組の中の段：0 有効（対応待ち）、1 有効・対応済み、2 無効。 */
+        private fun inGroupRank(app: AppSummary): Int = when {
+            !app.isEnabled -> 2
+            app.reviewStatus == ReviewStatus.CAUTION_HANDLED -> 1
+            else -> 0
+        }
 
         private fun cardRank(app: AppSummary): Int = when {
             app.reviewStatus == ReviewStatus.CAUTION -> 0
@@ -97,10 +104,10 @@ data class TopLists(
             else -> 2
         }
 
-        private fun statusRank(status: ReviewStatus): Int = when (status) {
+        private fun statusRank(status: ReviewStatus): Int = when (status.group) {
             ReviewStatus.CAUTION -> 0
             ReviewStatus.UNCONFIRMED -> 1
-            ReviewStatus.OK -> 2
+            else -> 2
         }
     }
 }

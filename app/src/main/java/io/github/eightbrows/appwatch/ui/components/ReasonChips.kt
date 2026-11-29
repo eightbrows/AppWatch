@@ -59,6 +59,17 @@ fun ReasonChip(reason: ReviewReason, modifier: Modifier = Modifier) {
 }
 
 /** 札（理由の札と同じ形）。確認状態の画面の「無効」（灰）・「事前登録」（青）にも使う。 */
+/** 要注意（対応済み）の「対応済み」の札（緑系）。確認状態の画面の行とトップの「すべて」で使う。 */
+@Composable
+fun HandledChip(modifier: Modifier = Modifier) {
+    LabelChip(
+        text = stringResource(R.string.caution_handled_short),
+        container = AppWatchTheme.colors.okChip,
+        content = AppWatchTheme.colors.onOkChip,
+        modifier = modifier,
+    )
+}
+
 @Composable
 fun LabelChip(text: String, container: Color, content: Color, modifier: Modifier = Modifier) {
     Text(

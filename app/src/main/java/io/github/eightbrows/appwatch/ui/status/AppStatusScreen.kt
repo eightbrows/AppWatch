@@ -84,6 +84,10 @@ import io.github.eightbrows.appwatch.model.ReviewReason
 import androidx.compose.ui.graphics.Color
 import io.github.eightbrows.appwatch.ui.components.formatShortDate
 import io.github.eightbrows.appwatch.ui.components.labelRes
+import io.github.eightbrows.appwatch.ui.components.groupLabelRes
+import io.github.eightbrows.appwatch.ui.components.HandledChip
+import androidx.compose.ui.text.style.LineBreak
+import androidx.compose.ui.text.style.TextAlign
 import io.github.eightbrows.appwatch.ui.components.toLocalDateTime
 import io.github.eightbrows.appwatch.ui.theme.AppWatchTheme
 import kotlinx.coroutines.launch
@@ -306,6 +310,8 @@ internal fun noticeText(resources: Resources, notice: StatusNotice): String = wh
     is StatusNotice.AllWarned -> resources.getQuantityString(R.plurals.notice_bulk_all_warned, notice.count, notice.count)
     is StatusNotice.Bulk -> when (notice.status) {
         ReviewStatus.CAUTION -> resources.getQuantityString(R.plurals.notice_bulk_caution, notice.changed, notice.changed)
+        ReviewStatus.CAUTION_HANDLED ->
+            resources.getQuantityString(R.plurals.notice_bulk_caution_handled, notice.changed, notice.changed)
         ReviewStatus.UNCONFIRMED ->
             resources.getQuantityString(R.plurals.notice_bulk_unconfirmed, notice.changed, notice.changed)
         ReviewStatus.OK -> resources.getQuantityString(R.plurals.notice_bulk_ok, notice.changed, notice.changed)
@@ -410,7 +416,7 @@ private fun StatusList(
 @Composable
 private fun statusScrollLabels(visible: List<AppStatusEntry>): Map<Any, ScrollLabel> {
     val selfName = stringResource(R.string.app_name)
-    val statusNames = ReviewStatus.entries.associateWith { stringResource(it.labelRes()) }
+    val statusNames = ReviewStatus.entries.associateWith { stringResource(it.groupLabelRes()) }
     return remember(visible, selfName, statusNames) {
         val map = HashMap<Any, ScrollLabel>()
         AppStatusRules.sections(visible).forEach { (status, entries) ->
@@ -536,7 +542,7 @@ private fun StatusRows(
         // 確認状態の組ごとに見出し（要注意 → 未確認 → 問題なし）。件数は絞り込み・検索の後の数。閲覧中も同じ
         AppStatusRules.sections(visible).forEach { (status, entries) ->
             item(key = "section_" + status.name) {
-                SectionHeading(stringResource(status.labelRes()), entries.size, status.sectionTone())
+                SectionHeading(stringResource(status.groupLabelRes()), entries.size, status.sectionTone())
             }
             items(entries, key = { it.packageName }) { entry ->
                 StatusRow(
@@ -863,7 +869,9 @@ private fun RowWarnings(entry: AppStatusEntry, reasons: List<ReviewReason>) {
         verticalArrangement = Arrangement.spacedBy(6.dp),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-        // 入れてすぐ消した（オレンジ）・無効（濃い灰色に白い字。トップ・アプリの詳細と同じ）・事前登録だけ（青）の札。警告の札と同じ形
+        // 要注意（対応済み）（緑）・入れてすぐ消した（オレンジ）・無効（濃い灰色に白い字。トップ・アプリの詳細と同じ）・
+        // 事前登録だけ（青）の札。警告の札と同じ形
+        if (entry.status == ReviewStatus.CAUTION_HANDLED) HandledChip()
         if (entry.quickRemoved) {
             LabelChip(
                 text = stringResource(R.string.status_badge_quick_removed),
@@ -918,7 +926,10 @@ internal fun SmallLabel(text: String) {
     )
 }
 
-/** 選択中に下部に出す「問題なし」「要注意」「未確認に戻す」。 */
+/**
+ * 選択中に下部に出す「問題なし」「要注意（対応待ち）」「要注意（対応済み）」「未確認に戻す」。
+ * 要注意の2つは「要注意」と「対応待ち／対応済み」の2行。
+ */
 @Composable
 private fun BulkActions(onSelect: (ReviewStatus) -> Unit) {
     val colors = AppWatchTheme.colors
@@ -929,12 +940,12 @@ private fun BulkActions(onSelect: (ReviewStatus) -> Unit) {
                 .fillMaxWidth()
                 .background(MaterialTheme.colorScheme.background)
                 .navigationBarsPadding()
-                .padding(horizontal = 16.dp, vertical = 10.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             val buttonModifier = Modifier
                 .weight(1f)
-                .height(56.dp)
+                .heightIn(min = 64.dp)
             Button(
                 onClick = { onSelect(ReviewStatus.OK) },
                 modifier = buttonModifier,
@@ -948,7 +959,15 @@ private fun BulkActions(onSelect: (ReviewStatus) -> Unit) {
                 shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = colors.danger, contentColor = colors.onDanger),
                 contentPadding = PaddingValues(horizontal = 4.dp),
-            ) { BulkLabel(R.string.mark_caution, R.string.status_caution) }
+            ) { BulkLabel(R.string.mark_caution, R.string.status_group_caution, R.string.caution_pending_short) }
+            OutlinedButton(
+                onClick = { onSelect(ReviewStatus.CAUTION_HANDLED) },
+                modifier = buttonModifier,
+                shape = RoundedCornerShape(12.dp),
+                border = BorderStroke(2.dp, colors.danger),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.danger),
+                contentPadding = PaddingValues(horizontal = 2.dp),
+            ) { BulkLabel(R.string.mark_caution_handled, R.string.status_group_caution, R.string.caution_handled_short) }
             OutlinedButton(
                 onClick = { onSelect(ReviewStatus.UNCONFIRMED) },
                 modifier = buttonModifier,
@@ -961,10 +980,19 @@ private fun BulkActions(onSelect: (ReviewStatus) -> Unit) {
     }
 }
 
+/** まとめて変えるボタンの字：上に印、下に名前（[detail] があれば2行目。狭いので名前は折り返してよい）。 */
 @Composable
-private fun BulkLabel(mark: Int, label: Int) {
+private fun BulkLabel(mark: Int, label: Int, detail: Int? = null) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(stringResource(mark), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
-        Text(stringResource(label), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, maxLines = 1)
+        Text(
+            text = stringResource(label),
+            style = MaterialTheme.typography.labelMedium.copy(lineBreak = LineBreak.Heading),
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center,
+        )
+        if (detail != null) {
+            Text(stringResource(detail), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+        }
     }
 }

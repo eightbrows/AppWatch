@@ -128,7 +128,7 @@ internal fun FilterButton(changedCount: Int, onClick: () -> Unit, modifier: Modi
  *
  * 親の件数と内訳の件数の関係を形で見せる：
  * - 足すと親の件数になる組（確認状態・導入・状態・種類・入手）は、区切り線だけで分けた1本の帯。
- * - 内訳を持つボタン（導入済・未導入・後から導入）の左右の端から破線を下ろし、下を閉じた枠の中に内訳を入れる。
+ * - 内訳を持つボタン（要注意・導入済・未導入・後から導入）の左右の端から破線を下ろし、下を閉じた枠の中に内訳を入れる。
  * - 警告は1つのアプリに複数付くことがあるので、帯にせず、すき間を空けたボタンにする。
  * 変更はすぐに一覧に効く。下部に「初期値に戻す」と「n件を表示」（押すと閉じる）。
  */
@@ -170,7 +170,24 @@ internal fun StatusFilterSheet(
                     .padding(start = 12.dp, end = 12.dp, bottom = 8.dp),
             ) {
                 SectionLabel(R.string.filter_group_status)
-                tree.Band(FilterGroup.STATUS)
+                // 未確認：要注意：問題なし＝30：40：30。要注意の下に、対応待ち・対応済みの内訳の枠
+                Row(Modifier.height(IntrinsicSize.Min)) {
+                    tree.Segment(FilterItem.STATUS_UNCONFIRMED, Modifier.weight(WEIGHT_STATUS_SIDE).fillMaxHeight(), SegmentShape.Start, first = true)
+                    tree.Segment(FilterItem.STATUS_CAUTION, Modifier.weight(WEIGHT_STATUS_CAUTION).fillMaxHeight(), SegmentShape.Middle, first = false)
+                    tree.Segment(FilterItem.STATUS_OK, Modifier.weight(WEIGHT_STATUS_SIDE).fillMaxHeight(), SegmentShape.End, first = false)
+                }
+                Row {
+                    Spacer(Modifier.weight(WEIGHT_STATUS_SIDE))
+                    DashedFrame(
+                        active = tree.isOn(FilterItem.STATUS_CAUTION),
+                        first = true,
+                        modifier = Modifier.weight(WEIGHT_STATUS_CAUTION),
+                        padding = PaddingValues(start = 5.dp, end = 5.dp, top = 5.dp, bottom = 6.dp),
+                    ) {
+                        tree.Band(FilterGroup.CAUTION)
+                    }
+                    Spacer(Modifier.weight(WEIGHT_STATUS_SIDE))
+                }
 
                 SectionLabel(R.string.filter_group_device)
                 // 導入済：未導入＝78：22（件数の比ではなく、内訳を持つ方を広くする）
@@ -265,6 +282,8 @@ internal fun StatusFilterSheet(
 private const val SHEET_MAX_FRACTION = 0.85f
 
 // 幅の割合（件数の比ではない。内訳を持つボタンを広くする）
+private const val WEIGHT_STATUS_SIDE = 30f
+private const val WEIGHT_STATUS_CAUTION = 40f
 private const val WEIGHT_PRESENT = 78f
 private const val WEIGHT_ABSENT = 22f
 private const val WEIGHT_USER = 58f

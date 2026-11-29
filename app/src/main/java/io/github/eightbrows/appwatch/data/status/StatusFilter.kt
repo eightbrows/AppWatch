@@ -7,7 +7,7 @@ import io.github.eightbrows.appwatch.model.ReviewStatus
 
 // アプリの確認状態の画面の絞り込み（仕様書 6章）。親子の関係があるツリーで、Android を使わない純粋な関数だけを置く。
 //
-//   確認状態：未確認／要注意／問題なし（すべてのアプリに効く。ツリーの外）
+//   確認状態：未確認／要注意（対応待ち／対応済み）／問題なし（すべてのアプリに効く。ツリーの外）
 //   導入済
 //     状態：有効／無効
 //     警告：なし／開発用の署名／署名が変わった／再インストール（1つのアプリに複数付くことがある）
@@ -25,11 +25,12 @@ import io.github.eightbrows.appwatch.model.ReviewStatus
  * [parent] はその組の上の項目（その項目がオフなら、この組は効かず灰色）。
  */
 enum class FilterGroup {
-    STATUS, DEVICE, STATE, KIND, SOURCE, WARNING, ABSENT;
+    STATUS, CAUTION, DEVICE, STATE, KIND, SOURCE, WARNING, ABSENT;
 
     val parent: FilterItem?
         get() = when (this) {
             STATUS, DEVICE -> null
+            CAUTION -> FilterItem.STATUS_CAUTION
             STATE, WARNING, KIND -> FilterItem.DEVICE_PRESENT
             SOURCE -> FilterItem.KIND_USER
             ABSENT -> FilterItem.DEVICE_ABSENT
@@ -44,6 +45,8 @@ enum class FilterItem(val group: FilterGroup) {
     STATUS_UNCONFIRMED(FilterGroup.STATUS),
     STATUS_CAUTION(FilterGroup.STATUS),
     STATUS_OK(FilterGroup.STATUS),
+    CAUTION_PENDING(FilterGroup.CAUTION),
+    CAUTION_HANDLED(FilterGroup.CAUTION),
     DEVICE_PRESENT(FilterGroup.DEVICE),
     ENABLED(FilterGroup.STATE),
     DISABLED(FilterGroup.STATE),
@@ -62,7 +65,7 @@ enum class FilterItem(val group: FilterGroup) {
     ABSENT_PRE_REGISTERED(FilterGroup.ABSENT),
     ;
 
-    /** すぐ上の項目（確認状態・導入済・未導入は null）。 */
+    /** すぐ上の項目（確認状態・導入済・未導入は null。要注意の内訳は「要注意」）。 */
     val parent: FilterItem? get() = group.parent
 }
 
@@ -122,6 +125,12 @@ object StatusFilter {
      */
     internal fun pathOf(entry: AppStatusEntry): List<Pair<FilterGroup, Set<FilterItem>?>> = buildList {
         add(FilterGroup.STATUS to setOf(statusItem(entry.status)))
+        // 要注意は、対応待ち・対応済みの内訳でも見る
+        when (entry.status) {
+            ReviewStatus.CAUTION -> add(FilterGroup.CAUTION to setOf(FilterItem.CAUTION_PENDING))
+            ReviewStatus.CAUTION_HANDLED -> add(FilterGroup.CAUTION to setOf(FilterItem.CAUTION_HANDLED))
+            else -> Unit
+        }
         if (!entry.isPresent) {
             add(FilterGroup.DEVICE to setOf(FilterItem.DEVICE_ABSENT))
             add(
@@ -150,7 +159,7 @@ object StatusFilter {
 
     private fun statusItem(status: ReviewStatus) = when (status) {
         ReviewStatus.UNCONFIRMED -> FilterItem.STATUS_UNCONFIRMED
-        ReviewStatus.CAUTION -> FilterItem.STATUS_CAUTION
+        ReviewStatus.CAUTION, ReviewStatus.CAUTION_HANDLED -> FilterItem.STATUS_CAUTION
         ReviewStatus.OK -> FilterItem.STATUS_OK
     }
 

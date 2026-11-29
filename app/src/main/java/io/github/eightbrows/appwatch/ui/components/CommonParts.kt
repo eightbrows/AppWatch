@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -229,23 +230,60 @@ private fun LetterIcon(name: String, packageName: String, modifier: Modifier, si
     }
 }
 
-/** 確認状態の印（未確認：灰色の点線の丸に「?」／問題なし：緑の丸に「✓」／要注意：赤の丸に「!」）。 */
+/**
+ * 確認状態の印（未確認：灰色の点線の丸に「?」／問題なし：緑の丸に「✓」／要注意（対応待ち）：赤の丸に「!」／
+ * 要注意（対応済み）：赤の丸に「!」と、右上に小さな緑の丸の「✓」）。
+ */
 @Composable
 fun StatusMark(status: ReviewStatus, modifier: Modifier = Modifier, size: Dp = 28.dp) {
     val colors = AppWatchTheme.colors
     val description = stringResource(status.labelRes())
+    if (status == ReviewStatus.CAUTION_HANDLED) {
+        Box(modifier.size(size).clearAndSetSemantics { contentDescription = description }) {
+            StatusCircle(ReviewStatus.CAUTION, Modifier.matchParentSize(), size)
+            // 右上の小さな緑のチェック（地の色で縁取り、どの色の上でも見分けられるようにする）
+            val badge = size * 0.62f
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .offset(x = badge * 0.3f, y = -badge * 0.3f)
+                    .size(badge)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.surface)
+                    .padding(1.dp)
+                    .clip(CircleShape)
+                    .background(colors.ok),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = stringResource(R.string.mark_ok),
+                    color = colors.onOk,
+                    fontSize = (badge.value * 0.62f).sp,
+                    lineHeight = (badge.value * 0.62f).sp,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
+        }
+        return
+    }
+    StatusCircle(status, modifier.clearAndSetSemantics { contentDescription = description }, size)
+}
+
+/** 確認状態の丸（[StatusMark] の本体。対応済みの小さなチェックは除く）。 */
+@Composable
+private fun StatusCircle(status: ReviewStatus, modifier: Modifier, size: Dp) {
+    val colors = AppWatchTheme.colors
     val textSize = (size.value * 0.55f).sp
     val (background, foreground, mark) = when (status) {
         ReviewStatus.UNCONFIRMED -> Triple(Color.Transparent, colors.unconfirmed, R.string.mark_unconfirmed)
         ReviewStatus.OK -> Triple(colors.ok, colors.onOk, R.string.mark_ok)
-        ReviewStatus.CAUTION -> Triple(colors.danger, colors.onDanger, R.string.mark_caution)
+        ReviewStatus.CAUTION, ReviewStatus.CAUTION_HANDLED -> Triple(colors.danger, colors.onDanger, R.string.mark_caution)
     }
     Box(
         modifier = modifier
             .size(size)
             .clip(CircleShape)
-            .background(background)
-            .clearAndSetSemantics { contentDescription = description },
+            .background(background),
         contentAlignment = Alignment.Center,
     ) {
         if (status == ReviewStatus.UNCONFIRMED) {

@@ -47,6 +47,9 @@ data class AppWatchColors(
     val onWarningChip: Color,
     val dangerChip: Color,
     val onDangerChip: Color,
+    /** 「対応済み」の札（緑系）。 */
+    val okChip: Color,
+    val onOkChip: Color,
     /** 安全な方の操作（本アプリの削除警告の「やめる」） */
     val safeAction: Color,
     val onSafeAction: Color,
@@ -79,6 +82,8 @@ internal val LightAppWatchColors = AppWatchColors(
     onWarningChip = Color(0xFF6B3300),
     dangerChip = Color(0xFFFAD4D0),
     onDangerChip = Color(0xFF8C1D18),
+    okChip = Color(0xFFDDEFD9),
+    onOkChip = Color(0xFF1E5A22),
     safeAction = Color(0xFF1F4FAE),
     onSafeAction = Color(0xFFFFFFFF),
     ok = Color(0xFF2E7D32),
@@ -105,6 +110,8 @@ internal val DarkAppWatchColors = AppWatchColors(
     onWarningChip = Color(0xFFFFD9AE),
     dangerChip = Color(0xFF6B1F1A),
     onDangerChip = Color(0xFFFFDAD5),
+    okChip = Color(0xFF1F4A24),
+    onOkChip = Color(0xFFC8EBC4),
     safeAction = Color(0xFF9DBBF2),
     onSafeAction = Color(0xFF0B1F44),
     ok = Color(0xFF81C784),

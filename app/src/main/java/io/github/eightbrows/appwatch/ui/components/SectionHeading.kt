@@ -71,9 +71,9 @@ fun SectionHeading(title: String, count: Int, tone: SectionTone, modifier: Modif
     }
 }
 
-/** 確認状態の画面の見出しの色（要注意は赤、未確認はオレンジ、問題なしは緑）。 */
+/** 確認状態の画面の見出しの色（要注意（対応待ち・対応済み）は赤、未確認はオレンジ、問題なしは緑）。 */
 fun ReviewStatus.sectionTone(): SectionTone = when (this) {
-    ReviewStatus.CAUTION -> SectionTone.RED
+    ReviewStatus.CAUTION, ReviewStatus.CAUTION_HANDLED -> SectionTone.RED
     ReviewStatus.UNCONFIRMED -> SectionTone.ORANGE
     ReviewStatus.OK -> SectionTone.GREEN
 }

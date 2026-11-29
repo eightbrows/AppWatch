@@ -339,6 +339,45 @@ class RecordRepositoryInstrumentedTest {
     }
 
     @Test
+    fun bulkCautionHandled_isRecorded_andUndoRestoresEachPreviousStatus() = runBlocking {
+        val repo = repository()
+        repo.record(listOf(app("w"), clean("a"), clean("b")), now)
+        repo.applyOperation(listOf(PolicyEdit("b", status = ReviewStatus.CAUTION)))
+        now += HOUR
+        // まとめて「要注意（対応済み）」：警告（Google Play 以外）のある w も変えられる
+        val result = repo.applyOperation(listOf("w", "a", "b").map { PolicyEdit(it, status = ReviewStatus.CAUTION_HANDLED) })
+        assertEquals(3, result.changedApps)
+        val handled = repo.observeStatusEntries().first().associateBy { it.packageName }
+        assertTrue(handled.values.all { it.status == ReviewStatus.CAUTION_HANDLED })
+        val events = db.appRecordDao().getEvents(repo.localDatasetId()).filter { it.operationId == result.operationId }
+        assertEquals(setOf("w", "a", "b"), events.map { it.packageName }.toSet())
+        assertTrue(events.all { it.newStatus == ReviewStatus.CAUTION_HANDLED })
+        // 元に戻す：それぞれ変更前の値に戻る
+        now += HOUR
+        assertEquals(3, repo.undoOperation(result.operationId))
+        val after = repo.observeStatusEntries().first().associateBy { it.packageName }
+        assertEquals(ReviewStatus.UNCONFIRMED, after.getValue("a").status)
+        assertEquals(ReviewStatus.CAUTION, after.getValue("b").status)
+    }
+
+    @Test
+    fun cautionHandled_isBackToPending_whenReinstalled() = runBlocking {
+        val repo = repository()
+        repo.record(listOf(clean("a")), now)
+        repo.applyOperation(listOf(PolicyEdit("a", status = ReviewStatus.CAUTION_HANDLED, memo = "残す", setsMemo = true)))
+        now += HOUR
+        repo.record(emptyList(), now) // a を削除
+        now += HOUR
+        repo.record(listOf(clean("a")), now) // a がまた入った
+        val detail = repo.observeAppDetail("a").first()
+        assertEquals(ReviewStatus.CAUTION, detail.entry!!.status)
+        assertEquals("残す", detail.entry!!.adminMemo)
+        val last = detail.events.last { it.type == ChangeType.STATUS_CHANGED }
+        assertEquals(ReviewStatus.CAUTION_HANDLED, last.oldStatus)
+        assertEquals(StatusChangeReason.REINSTALLED, last.reason)
+    }
+
+    @Test
     fun detailSave_thenUndo_restoresStatusMemoAndClearedWarnings() = runBlocking {
         val repo = repository()
         prepareForUndo(repo)

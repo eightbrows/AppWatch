@@ -58,6 +58,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -486,17 +487,26 @@ private fun datedWarningText(warning: AppWarning, entry: AppStatusEntry, events:
     }
 }
 
-/** 確認の状態の3つのボタン（問題なし／未確認／要注意）。 */
+/**
+ * 確認の状態の4つのボタン（問題なし／未確認／要注意 対応待ち／要注意 対応済み）。1列に4つ並べ、要注意の2つは2行。
+ * 読み上げは略さない名前（「要注意（対応待ち）」など）。
+ */
 @Composable
 private fun StatusButtons(selected: ReviewStatus, onSelect: (ReviewStatus) -> Unit) {
     val colors = AppWatchTheme.colors
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        listOf(ReviewStatus.OK, ReviewStatus.UNCONFIRMED, ReviewStatus.CAUTION).forEach { status ->
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        listOf(ReviewStatus.OK, ReviewStatus.UNCONFIRMED, ReviewStatus.CAUTION, ReviewStatus.CAUTION_HANDLED).forEach { status ->
             val isSelected = status == selected
             val (accent, container) = when (status) {
                 ReviewStatus.OK -> colors.ok to MaterialTheme.colorScheme.surface
                 ReviewStatus.UNCONFIRMED -> MaterialTheme.colorScheme.onSurface to MaterialTheme.colorScheme.surfaceContainerHighest
-                ReviewStatus.CAUTION -> colors.danger to colors.dangerContainer
+                ReviewStatus.CAUTION, ReviewStatus.CAUTION_HANDLED -> colors.danger to colors.dangerContainer
+            }
+            val fullName = stringResource(status.labelRes())
+            val detail = when (status) {
+                ReviewStatus.CAUTION -> R.string.caution_pending_short
+                ReviewStatus.CAUTION_HANDLED -> R.string.caution_handled_short
+                else -> null
             }
             Surface(
                 onClick = { onSelect(status) },
@@ -511,15 +521,31 @@ private fun StatusButtons(selected: ReviewStatus, onSelect: (ReviewStatus) -> Un
                 color = if (isSelected) container else MaterialTheme.colorScheme.surface,
                 border = if (isSelected) BorderStroke(2.dp, accent) else BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
             ) {
-                Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp)) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                    modifier = Modifier
+                        .padding(horizontal = 2.dp, vertical = 4.dp)
+                        // 押せる部分（Surface）に、略さない名前を読ませる
+                        .clearAndSetSemantics { contentDescription = fullName },
+                ) {
+                    val textColor = if (isSelected) accent else MaterialTheme.colorScheme.onSurface
                     Text(
-                        text = stringResource(status.labelRes()),
-                        style = MaterialTheme.typography.bodyLarge,
+                        text = stringResource(if (detail != null) R.string.status_group_caution else status.labelRes()),
+                        style = MaterialTheme.typography.bodyMedium.copy(lineBreak = LineBreak.Heading),
                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                        color = if (isSelected) accent else MaterialTheme.colorScheme.onSurface,
-                        maxLines = 2,
+                        color = textColor,
                         textAlign = TextAlign.Center,
                     )
+                    if (detail != null) {
+                        Text(
+                            text = stringResource(detail),
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                            color = textColor,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
                 }
             }
         }
@@ -586,6 +612,7 @@ private fun historyText(event: AppChange, all: List<AppChange>): String = when (
             StatusChangeReason.UNDO ->
                 stringResource(R.string.history_status_undo, stringResource((event.oldStatus ?: ReviewStatus.UNCONFIRMED).labelRes()), newLabel)
             StatusChangeReason.SIGNATURE_CHANGED -> stringResource(R.string.history_status_signature, newLabel)
+            StatusChangeReason.REINSTALLED -> stringResource(R.string.history_status_reinstalled, newLabel)
             else -> stringResource(R.string.history_status_set, newLabel)
         }
     }
@@ -715,7 +742,7 @@ private fun BottomButtons(
 internal fun StatusView(status: ReviewStatus, showsByAdmin: Boolean = true) {
     val colors = AppWatchTheme.colors
     val color = when (status) {
-        ReviewStatus.CAUTION -> colors.danger
+        ReviewStatus.CAUTION, ReviewStatus.CAUTION_HANDLED -> colors.danger
         ReviewStatus.OK -> colors.ok
         ReviewStatus.UNCONFIRMED -> MaterialTheme.colorScheme.onSurfaceVariant
     }

@@ -114,7 +114,12 @@
     <!-- 確認状態 -->
     <string name="status_unconfirmed">Not reviewed</string>
     <string name="status_ok">OK</string>
-    <string name="status_caution">Caution</string>
+    <string name="status_caution">Caution (pending)</string>
+    <string name="status_caution_handled">Caution (handled)</string>
+    <!-- 見出し・帯の親など、狭い所の「要注意」（対応待ち・対応済みをまとめた組） -->
+    <string name="status_group_caution">Caution</string>
+    <string name="caution_pending_short">Pending</string>
+    <string name="caution_handled_short">Handled</string>
 
     <!-- 設定メニュー -->
     <string name="settings_title">Settings</string>
@@ -434,8 +439,12 @@
         <item quantity="other">Apps with warnings can\'t be set to OK together (%1$d apps). Review each one on its details screen.</item>
     </plurals>
     <plurals name="notice_bulk_caution">
-        <item quantity="one">Set %1$d app to Caution</item>
-        <item quantity="other">Set %1$d apps to Caution</item>
+        <item quantity="one">Set %1$d app to Caution (pending)</item>
+        <item quantity="other">Set %1$d apps to Caution (pending)</item>
+    </plurals>
+    <plurals name="notice_bulk_caution_handled">
+        <item quantity="one">Set %1$d app to Caution (handled)</item>
+        <item quantity="other">Set %1$d apps to Caution (handled)</item>
     </plurals>
     <plurals name="notice_bulk_unconfirmed">
         <item quantity="one">Set %1$d app back to Not reviewed</item>
@@ -482,6 +491,7 @@
     <string name="detail_info_unknown">Version, source and signature are unknown (it was installed and removed between checks).</string>
     <string name="history_status_set">Set to \"%1$s\"</string>
     <string name="history_status_signature">Set back to \"%1$s\" because the signature changed</string>
+    <string name="history_status_reinstalled">Set back to \"%1$s\" because it was installed again</string>
     <string name="history_status_undo">Undone: \"%1$s\" → \"%2$s\"</string>
     <string name="history_memo_changed">Note changed</string>
     <string name="history_memo_removed">Note deleted</string>

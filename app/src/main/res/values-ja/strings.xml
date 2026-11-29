@@ -110,7 +110,11 @@
     <!-- 確認状態 -->
     <string name="status_unconfirmed">未確認</string>
     <string name="status_ok">問題なし</string>
-    <string name="status_caution">要注意</string>
+    <string name="status_caution">要注意（対応待ち）</string>
+    <string name="status_caution_handled">要注意（対応済み）</string>
+    <string name="status_group_caution">要注意</string>
+    <string name="caution_pending_short">対応待ち</string>
+    <string name="caution_handled_short">対応済み</string>
 
     <!-- 設定メニュー -->
     <string name="settings_title">設定</string>
@@ -417,7 +421,10 @@
         <item quantity="other">警告のあるアプリは、まとめて問題なしにできません（%1$d件）。詳細の画面で1件ずつ確認して下さい。</item>
     </plurals>
     <plurals name="notice_bulk_caution">
-        <item quantity="other">%1$d件を要注意にしました</item>
+        <item quantity="other">%1$d件を要注意（対応待ち）にしました</item>
+    </plurals>
+    <plurals name="notice_bulk_caution_handled">
+        <item quantity="other">%1$d件を要注意（対応済み）にしました</item>
     </plurals>
     <plurals name="notice_bulk_unconfirmed">
         <item quantity="other">%1$d件を未確認に戻しました</item>
@@ -463,6 +470,7 @@
     <string name="detail_info_unknown">版・入手元・署名は分かりません（チェックとチェックの間に入れて消したため）。</string>
     <string name="history_status_set">「%1$s」に設定</string>
     <string name="history_status_signature">署名が変わったため「%1$s」に変更</string>
+    <string name="history_status_reinstalled">入れ直されたため「%1$s」に変更</string>
     <string name="history_status_undo">取り消し：「%1$s」→「%2$s」</string>
     <string name="history_memo_changed">管理者メモを変更</string>
     <string name="history_memo_removed">管理者メモを削除</string>

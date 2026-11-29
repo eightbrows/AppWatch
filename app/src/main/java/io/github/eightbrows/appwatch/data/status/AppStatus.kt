@@ -136,21 +136,26 @@ object AppStatusRules {
         AppSearch.matches(entry.name, entry.packageName, query, extraName = selfName.takeIf { entry.isSelf })
 
     /**
-     * 並び：要注意 → 未確認 → 問題なし。同じ確認状態の中は、導入済で有効 → 導入済で無効 → 未導入
-     * （削除した・すぐ消された・事前登録だけ）の順で、それぞれの中はアプリ名の順。
+     * 並び：要注意（対応待ち・対応済み）→ 未確認 → 問題なし。同じ組の中は、導入済で有効（要注意は対応待ち → 対応済み）
+     * → 導入済で無効 → 未導入（削除した・すぐ消された・事前登録だけ）の順で、それぞれの中はアプリ名の順。
      */
-    val ORDER: Comparator<AppStatusEntry> = compareBy<AppStatusEntry> {
-        when (it.status) {
-            ReviewStatus.CAUTION -> 0
-            ReviewStatus.UNCONFIRMED -> 1
-            ReviewStatus.OK -> 2
-        }
-    }.thenBy { presenceRank(it) }.thenBy(String.CASE_INSENSITIVE_ORDER) { it.name }.thenBy { it.packageName }
+    val ORDER: Comparator<AppStatusEntry> = compareBy<AppStatusEntry> { groupRank(it.status) }
+        .thenBy { presenceRank(it) }
+        .thenBy(String.CASE_INSENSITIVE_ORDER) { it.name }
+        .thenBy { it.packageName }
 
-    /** 組の中の段：0 導入済で有効、1 導入済で無効、2 未導入。 */
+    /** 組の順：要注意 → 未確認 → 問題なし。 */
+    fun groupRank(status: ReviewStatus): Int = when (status.group) {
+        ReviewStatus.CAUTION -> 0
+        ReviewStatus.UNCONFIRMED -> 1
+        else -> 2
+    }
+
+    /** 組の中の段：0 導入済で有効（対応待ち）、1 導入済で有効・対応済み、2 導入済で無効、3 未導入。 */
     fun presenceRank(entry: AppStatusEntry): Int = when {
-        !entry.isPresent -> 2
-        !entry.isEnabled -> 1
+        !entry.isPresent -> 3
+        !entry.isEnabled -> 2
+        entry.status == ReviewStatus.CAUTION_HANDLED -> 1
         else -> 0
     }
 
@@ -160,7 +165,7 @@ object AppStatusRules {
      */
     fun sections(visible: List<AppStatusEntry>): List<Pair<ReviewStatus, List<AppStatusEntry>>> =
         listOf(ReviewStatus.CAUTION, ReviewStatus.UNCONFIRMED, ReviewStatus.OK)
-            .map { status -> status to visible.filter { it.status == status } }
+            .map { status -> status to visible.filter { it.status.group == status } }
             .filter { (_, entries) -> entries.isNotEmpty() }
 
     /** 絞り込み・検索をして並べた、画面に出す行。 */

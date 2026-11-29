@@ -468,7 +468,8 @@ private fun LegendRow(status: ReviewStatus, description: String) {
                 when (status) {
                     ReviewStatus.OK -> R.string.status_ok
                     ReviewStatus.UNCONFIRMED -> R.string.status_unconfirmed
-                    ReviewStatus.CAUTION -> R.string.status_caution
+                    // 初回設定では、要注意を対応待ち・対応済みに分けずに説明する
+                    ReviewStatus.CAUTION, ReviewStatus.CAUTION_HANDLED -> R.string.status_group_caution
                 },
             ),
             style = MaterialTheme.typography.labelMedium,

@@ -82,6 +82,8 @@ import io.github.eightbrows.appwatch.model.ReviewReason
 import io.github.eightbrows.appwatch.ui.components.StatusMark
 import io.github.eightbrows.appwatch.ui.components.formatDateTime
 import io.github.eightbrows.appwatch.ui.components.labelRes
+import io.github.eightbrows.appwatch.ui.components.groupLabelRes
+import io.github.eightbrows.appwatch.ui.components.HandledChip
 import io.github.eightbrows.appwatch.ui.theme.AppWatchTheme
 import java.time.LocalDateTime
 import androidx.compose.foundation.layout.BoxScope
@@ -247,7 +249,7 @@ private fun topScrollLabels(shown: TopLists?): Map<Any, ScrollLabel> {
     val caution = stringResource(R.string.top_section_caution)
     val changed = stringResource(R.string.top_section_changed)
     val unconfirmed = stringResource(R.string.top_unconfirmed_apps)
-    val statusNames = ReviewStatus.entries.associateWith { stringResource(it.labelRes()) }
+    val statusNames = ReviewStatus.entries.associateWith { stringResource(it.groupLabelRes()) }
     return remember(shown, selfName, caution, changed, unconfirmed, statusNames) {
         val map = HashMap<Any, ScrollLabel>()
         if (shown == null) return@remember map
@@ -373,7 +375,7 @@ private fun LazyListScope.allContent(lists: TopLists, searching: Boolean, action
     // 確認状態の画面と同じ分け方・同じ見出し（要注意 → 未確認 → 問題なし）。0件の組は出さない
     lists.allSections.forEach { (status, apps) ->
         item(key = "all_title_" + status.name) {
-            SectionHeading(stringResource(status.labelRes()), apps.size, status.sectionTone())
+            SectionHeading(stringResource(status.groupLabelRes()), apps.size, status.sectionTone())
         }
         items(apps, key = { "all_" + it.packageName }) { app ->
             AppRow(app = app, showStatus = true, actions = actions)
@@ -658,16 +660,22 @@ private fun AppName(app: AppSummary, style: TextStyle) {
 }
 
 /**
- * 無効のアプリの灰色の「無効」の札（確認状態の画面と同じ部品）と、確認が必要になった理由の札。
- * 「無効」の札は読み上げでも読む（行・カードの読み上げに入る）。
+ * 要注意（対応済み）の緑の「対応済み」の札、無効のアプリの灰色の「無効」の札（確認状態の画面と同じ部品）と、
+ * 確認が必要になった理由の札。「対応済み」「無効」の札は読み上げでも読む（行・カードの読み上げに入る）。
  */
 @Composable
 private fun DisabledChipAndReasons(app: AppSummary, reasons: List<ReviewReason>, modifier: Modifier, onExplain: () -> Unit) {
-    if (app.isEnabled) {
+    val handled = app.reviewStatus == ReviewStatus.CAUTION_HANDLED
+    if (app.isEnabled && !handled) {
         ReasonChips(reasons, modifier, onClick = onExplain)
         return
     }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        if (handled) HandledChip()
+        if (app.isEnabled) {
+            ReasonChips(reasons, onClick = onExplain)
+            return@Column
+        }
         // 行・カードの地が灰色なので、札は濃い灰色に白い字にして見分けられるようにする
         LabelChip(
             text = stringResource(R.string.app_disabled_label),
