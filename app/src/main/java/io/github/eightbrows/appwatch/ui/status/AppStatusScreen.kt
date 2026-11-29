@@ -62,6 +62,7 @@ import io.github.eightbrows.appwatch.R
 import io.github.eightbrows.appwatch.data.status.AppStatusEntry
 import io.github.eightbrows.appwatch.data.status.AppStatusRules
 import io.github.eightbrows.appwatch.data.status.StatusFilter
+import io.github.eightbrows.appwatch.ui.components.DisabledChip
 import io.github.eightbrows.appwatch.ui.components.MemoLine
 import io.github.eightbrows.appwatch.ui.components.LabelChip
 import io.github.eightbrows.appwatch.model.AppKind
@@ -863,7 +864,7 @@ private fun RowWarnings(entry: AppStatusEntry, reasons: List<ReviewReason>) {
         verticalArrangement = Arrangement.spacedBy(6.dp),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-        // 要注意（対応済み）（緑）・入れてすぐ消した（オレンジ）・無効（濃い灰色に白い字。トップ・アプリの詳細と同じ）・
+        // 要注意（対応済み）（緑）・入れてすぐ消した（オレンジ）・無効（濃い緑に白い字。トップ・アプリの詳細と同じ）・
         // 事前登録だけ（青）の札。警告の札と同じ形
         if (entry.status == ReviewStatus.CAUTION_HANDLED) HandledChip()
         if (entry.quickRemoved) {
@@ -874,11 +875,7 @@ private fun RowWarnings(entry: AppStatusEntry, reasons: List<ReviewReason>) {
             )
         }
         if (disabled) {
-            LabelChip(
-                text = stringResource(R.string.app_disabled_label),
-                container = AppWatchTheme.colors.disabledChip,
-                content = Color.White,
-            )
+            DisabledChip()
         }
         if (preRegisteredOnly) {
             LabelChip(

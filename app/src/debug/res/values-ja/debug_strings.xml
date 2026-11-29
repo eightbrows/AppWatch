@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="debug_chips_title">札の一覧（確かめ用）</string>
+    <string name="debug_chips_reasons">確認が必要な理由（警告・要注意）</string>
+    <string name="debug_chips_status">確認状態</string>
+    <string name="debug_chips_app_state">アプリの状態</string>
+    <string name="debug_chips_on_disabled">無効の行の地の上</string>
+    <string name="debug_chips_name">名前の横</string>
+    <string name="debug_chips_screen">画面の印</string>
+    <string name="debug_chips_memo">一覧の管理者メモ</string>
+    <string name="debug_chips_history">履歴と比較（変化の種類）</string>
+    <string name="debug_chips_marks">確認状態の印</string>
+</resources>

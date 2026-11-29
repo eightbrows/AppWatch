@@ -70,6 +70,7 @@ import io.github.eightbrows.appwatch.model.AppKind
 import io.github.eightbrows.appwatch.model.AppSummary
 import io.github.eightbrows.appwatch.model.RemoveAction
 import io.github.eightbrows.appwatch.model.ReviewStatus
+import io.github.eightbrows.appwatch.ui.components.DisabledChip
 import io.github.eightbrows.appwatch.ui.components.MemoLine
 import io.github.eightbrows.appwatch.ui.components.AppIcon
 import io.github.eightbrows.appwatch.ui.components.AppSearchField
@@ -674,12 +675,8 @@ private fun DisabledChipAndReasons(app: AppSummary, reasons: List<ReviewReason>,
             ReasonChips(reasons, onClick = onExplain)
             return@Column
         }
-        // 行・カードの地が灰色なので、札は濃い灰色に白い字にして見分けられるようにする
-        LabelChip(
-            text = stringResource(R.string.app_disabled_label),
-            container = AppWatchTheme.colors.disabledChip,
-            content = Color.White,
-        )
+        // 行・カードの地が灰色なので、札は濃い緑に白い字（停止の印）にして見分けられるようにする
+        DisabledChip()
         ReasonChips(reasons, onClick = onExplain)
     }
 }
@@ -688,7 +685,7 @@ private fun DisabledChipAndReasons(app: AppSummary, reasons: List<ReviewReason>,
 private const val DISABLED_CONTENT_ALPHA = 0.72f
 
 @Composable
-private fun NameLabel(text: String) {
+internal fun NameLabel(text: String) {
     Text(
         text = text,
         style = MaterialTheme.typography.labelSmall,

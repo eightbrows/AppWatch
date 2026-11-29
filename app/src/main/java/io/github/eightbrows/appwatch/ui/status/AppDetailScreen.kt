@@ -71,6 +71,7 @@ import io.github.eightbrows.appwatch.data.status.AppStatusEntry
 import io.github.eightbrows.appwatch.model.AppKind
 import io.github.eightbrows.appwatch.model.AppWarning
 import io.github.eightbrows.appwatch.model.ReviewStatus
+import io.github.eightbrows.appwatch.ui.components.DisabledChip
 import io.github.eightbrows.appwatch.ui.components.ScreenTopBar
 import io.github.eightbrows.appwatch.ui.top.LongPressSettingsButton
 import androidx.compose.material3.SnackbarHost
@@ -352,13 +353,9 @@ internal fun Header(entry: AppStatusEntry, loadIcon: Boolean = true) {
                         content = AppWatchTheme.colors.onWarningChip,
                     )
                 }
-                // 「無効」の札は、トップ・確認状態の画面と同じ濃い灰色に白い字
+                // 「無効」の札は、トップ・確認状態の画面と同じ濃い緑に白い字（停止の印）
                 if (entry.isPresent && !entry.isEnabled) {
-                    LabelChip(
-                        text = stringResource(R.string.app_disabled_label),
-                        container = AppWatchTheme.colors.disabledChip,
-                        content = Color.White,
-                    )
+                    DisabledChip()
                 }
             }
             entry.versionName?.takeIf { it.isNotBlank() }?.let {

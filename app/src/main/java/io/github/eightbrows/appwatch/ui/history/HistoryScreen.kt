@@ -702,7 +702,7 @@ private fun RowDetail(text: AnnotatedString, color: Color = MaterialTheme.colorS
 
 /** 「再インストール」の印（橙）。 */
 @Composable
-private fun ReinstallBadge() {
+internal fun ReinstallBadge() {
     val colors = AppWatchTheme.colors
     Text(
         text = stringResource(R.string.history_reinstall),
@@ -756,7 +756,7 @@ private fun typeColors(type: ChangeType): Pair<Color, Color> {
 
 /** アイコンの右下の、変化の種類の印（＋ − ↑ ✓ ‖ !）。言葉は行の中の札で出すので、読み上げは札に任せる。 */
 @Composable
-private fun TypeBadge(type: ChangeType) {
+internal fun TypeBadge(type: ChangeType) {
     val (container, content) = typeColors(type)
     // 記号はベクターの絵（丸の中心に来るように描いたもの。確認状態の印と同じ）
     val symbol = when (type) {
@@ -781,7 +781,7 @@ private fun TypeBadge(type: ChangeType) {
 
 /** 変化の種類の言葉の札（名前の前）。 */
 @Composable
-private fun TypeLabel(type: ChangeType) {
+internal fun TypeLabel(type: ChangeType) {
     val (container, content) = typeColors(type)
     val label = when (type) {
         ChangeType.ADDED -> R.string.history_type_added

@@ -26,6 +26,11 @@
             android:name=".data.transfer.DebugExportReceiver"
             android:exported="true"
             android:permission="android.permission.DUMP" />
+        <!-- 札の一覧（確かめ用の画面）。DUMP の権限が要るので adb からしか開けない -->
+        <activity
+            android:name=".ui.DebugChipCatalogActivity"
+            android:exported="true"
+            android:permission="android.permission.DUMP" />
     </application>
 
 </manifest>

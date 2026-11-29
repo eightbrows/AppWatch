@@ -4,14 +4,22 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.annotation.DrawableRes
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import io.github.eightbrows.appwatch.R
@@ -46,7 +54,7 @@ fun ReasonChips(reasons: List<ReviewReason>, modifier: Modifier = Modifier, onCl
     }
 }
 
-/** 理由の札1つ。警告はオレンジ系、要注意は赤系の背景に、読める濃さの文字。 */
+/** 理由の札1つ。警告はオレンジ系、要注意は赤系の背景に、読める濃さの文字。要注意は先頭に「!」の印。 */
 @Composable
 fun ReasonChip(reason: ReviewReason, modifier: Modifier = Modifier) {
     val colors = AppWatchTheme.colors
@@ -55,11 +63,16 @@ fun ReasonChip(reason: ReviewReason, modifier: Modifier = Modifier) {
     } else {
         colors.warningChip to colors.onWarningChip
     }
-    LabelChip(text = stringResource(reason.labelRes()), container = container, content = content, modifier = modifier)
+    LabelChip(
+        text = stringResource(reason.labelRes()),
+        container = container,
+        content = content,
+        modifier = modifier,
+        icon = if (reason.isCaution) R.drawable.ic_mark_exclamation else null,
+    )
 }
 
-/** 札（理由の札と同じ形）。確認状態の画面の「無効」（灰）・「事前登録」（青）にも使う。 */
-/** 要注意（対応済み）の「対応済み」の札（緑系）。確認状態の画面の行とトップの「すべて」で使う。 */
+/** 要注意（対応済み）の「対応済み」の札（薄い緑の地・濃い緑の字、先頭にチェックの印）。確認状態の画面の行とトップの「すべて」で使う。 */
 @Composable
 fun HandledChip(modifier: Modifier = Modifier) {
     LabelChip(
@@ -67,19 +80,48 @@ fun HandledChip(modifier: Modifier = Modifier) {
         container = AppWatchTheme.colors.okChip,
         content = AppWatchTheme.colors.onOkChip,
         modifier = modifier,
+        icon = R.drawable.ic_mark_check,
     )
 }
 
+/** 「無効」の札（濃い緑の地・白い字、先頭に停止の印）。トップ・確認状態の画面・アプリの詳細で同じ。 */
 @Composable
-fun LabelChip(text: String, container: Color, content: Color, modifier: Modifier = Modifier) {
-    Text(
-        text = text,
+fun DisabledChip(modifier: Modifier = Modifier) {
+    LabelChip(
+        text = stringResource(R.string.app_disabled_label),
+        container = AppWatchTheme.colors.disabledChip,
+        content = Color.White,
+        modifier = modifier,
+        icon = R.drawable.ic_mark_pause,
+    )
+}
+
+/**
+ * 札（理由の札と同じ形）。確認状態の画面の「すぐ消された」（オレンジ）・「事前登録」（青）にも使う。
+ * [icon] があれば、字の前に印の絵（ic_mark_*。字と同じ色）を置く。印は字と上下の中心をそろえ、読み上げには出さない。
+ */
+@Composable
+fun LabelChip(text: String, container: Color, content: Color, modifier: Modifier = Modifier, @DrawableRes icon: Int? = null) {
+    Row(
         modifier = modifier
             .clip(RoundedCornerShape(8.dp))
             .background(container)
             .padding(horizontal = 8.dp, vertical = 3.dp),
-        style = MaterialTheme.typography.labelMedium,
-        fontWeight = FontWeight.Bold,
-        color = content,
-    )
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (icon != null) {
+            Icon(painterResource(icon), contentDescription = null, tint = content, modifier = Modifier.size(CHIP_ICON_SIZE))
+            Spacer(Modifier.width(CHIP_ICON_GAP))
+        }
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.Bold,
+            color = content,
+        )
+    }
 }
+
+/** 札の印の大きさと、印と字の間（印の絵は枠の中に余白があるので、見た目の間は 3〜4dp になる）。 */
+private val CHIP_ICON_SIZE = 16.dp
+private val CHIP_ICON_GAP = 2.dp

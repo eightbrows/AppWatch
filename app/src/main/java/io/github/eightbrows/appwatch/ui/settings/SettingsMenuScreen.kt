@@ -134,17 +134,7 @@ fun SettingsMenuScreen(
                         description = stringResource(R.string.settings_app_status_desc),
                         onClick = actions.onOpenAppStatus,
                         trailing = {
-                            if (state.cautionCount > 0) {
-                                Text(
-                                    text = pluralStringResource(R.plurals.settings_caution_count, state.cautionCount, state.cautionCount),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = colors.onDanger,
-                                    modifier = Modifier
-                                        .clip(RoundedCornerShape(6.dp))
-                                        .background(colors.danger)
-                                        .padding(horizontal = 8.dp, vertical = 4.dp),
-                                )
-                            }
+                            if (state.cautionCount > 0) CautionCountBadge(state.cautionCount)
                         },
                     )
                     RowDivider()
@@ -518,5 +508,20 @@ private fun StateText(text: String, color: Color) {
         style = MaterialTheme.typography.labelMedium,
         fontWeight = FontWeight.Bold,
         color = color,
+    )
+}
+
+/** 設定メニューの「アプリの確認状態」の行の、要注意の件数の札（赤の地に白い字）。 */
+@Composable
+internal fun CautionCountBadge(count: Int) {
+    val colors = AppWatchTheme.colors
+    Text(
+        text = pluralStringResource(R.plurals.settings_caution_count, count, count),
+        style = MaterialTheme.typography.labelSmall,
+        color = colors.onDanger,
+        modifier = Modifier
+            .clip(RoundedCornerShape(6.dp))
+            .background(colors.danger)
+            .padding(horizontal = 8.dp, vertical = 4.dp),
     )
 }

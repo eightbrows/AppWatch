@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 開発版だけの確かめ用の画面（札の一覧）の文字。正式版には入らない。 -->
+<resources>
+    <string name="debug_chips_title">Labels (debug)</string>
+    <string name="debug_chips_reasons">Reasons to review (warnings, Caution)</string>
+    <string name="debug_chips_status">Review status</string>
+    <string name="debug_chips_app_state">App state</string>
+    <string name="debug_chips_on_disabled">On a disabled row</string>
+    <string name="debug_chips_name">Next to the name</string>
+    <string name="debug_chips_screen">Screen marks</string>
+    <string name="debug_chips_memo">Memo line in lists</string>
+    <string name="debug_chips_history">History (change types)</string>
+    <string name="debug_chips_marks">Status marks</string>
+</resources>
