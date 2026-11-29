@@ -79,6 +79,7 @@ import androidx.compose.ui.unit.dp
 import io.github.eightbrows.appwatch.MainActivity
 import io.github.eightbrows.appwatch.R
 import io.github.eightbrows.appwatch.ui.components.AppIconWithMark
+import io.github.eightbrows.appwatch.ui.components.MARK_SYMBOL_RATIO
 import io.github.eightbrows.appwatch.ui.components.ROW_MARK_SIZE
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -757,13 +758,14 @@ private fun typeColors(type: ChangeType): Pair<Color, Color> {
 @Composable
 private fun TypeBadge(type: ChangeType) {
     val (container, content) = typeColors(type)
+    // 記号はベクターの絵（丸の中心に来るように描いたもの。確認状態の印と同じ）
     val symbol = when (type) {
-        ChangeType.ADDED -> R.string.history_symbol_added
-        ChangeType.REMOVED, ChangeType.QUICK_REMOVED -> R.string.history_symbol_removed
-        ChangeType.UPDATED -> R.string.history_symbol_updated
-        ChangeType.ENABLED -> R.string.mark_ok
-        ChangeType.DISABLED -> R.string.history_symbol_disabled
-        else -> R.string.mark_caution
+        ChangeType.ADDED -> R.drawable.ic_mark_plus
+        ChangeType.REMOVED, ChangeType.QUICK_REMOVED -> R.drawable.ic_mark_minus
+        ChangeType.UPDATED -> R.drawable.ic_mark_up
+        ChangeType.ENABLED -> R.drawable.ic_mark_check
+        ChangeType.DISABLED -> R.drawable.ic_mark_pause
+        else -> R.drawable.ic_mark_exclamation
     }
     Box(
         modifier = Modifier
@@ -773,7 +775,7 @@ private fun TypeBadge(type: ChangeType) {
             .clearAndSetSemantics {},
         contentAlignment = Alignment.Center,
     ) {
-        Text(stringResource(symbol), color = content, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+        Icon(painterResource(symbol), contentDescription = null, tint = content, modifier = Modifier.size(ROW_MARK_SIZE * MARK_SYMBOL_RATIO))
     }
 }
 

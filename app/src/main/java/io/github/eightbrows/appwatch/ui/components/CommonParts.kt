@@ -232,7 +232,8 @@ private fun LetterIcon(name: String, packageName: String, modifier: Modifier, si
 
 /**
  * 確認状態の印（未確認：灰色の点線の丸に「?」／問題なし：緑の丸に「✓」／要注意（対応待ち）：赤の丸に「!」／
- * 要注意（対応済み）：赤の丸に「!」を、太い緑の輪（3dp）で囲む。輪の外側に細い白い縁（1.5dp））。
+ * 要注意（対応済み）：赤の丸に「!」を、太い緑の輪（4.5dp）で囲む）。
+ * 記号は文字ではなくベクターの絵（ic_mark_*）で描き、丸の上下・左右の中心に置く（文字は行の高さの中で下にずれるため）。
  * 対応済みの輪は印の大きさの外側に描く（場所は取らない）。並べる所では、印を丸く切り抜かないこと。
  */
 @Composable
@@ -246,7 +247,6 @@ fun StatusMark(status: ReviewStatus, modifier: Modifier = Modifier, size: Dp = 2
                 .size(size)
                 .drawBehind {
                     val radius = this.size.minDimension / 2f
-                    drawCircle(Color.White, radius + (HANDLED_RING + HANDLED_EDGE).toPx())
                     drawCircle(ring, radius + HANDLED_RING.toPx())
                 }
                 .clearAndSetSemantics { contentDescription = description },
@@ -258,19 +258,17 @@ fun StatusMark(status: ReviewStatus, modifier: Modifier = Modifier, size: Dp = 2
     StatusCircle(status, modifier.clearAndSetSemantics { contentDescription = description }, size)
 }
 
-/** 要注意（対応済み）の緑の輪の太さと、その外側の白い縁の太さ。 */
-private val HANDLED_RING = 3.dp
-private val HANDLED_EDGE = 1.5.dp
+/** 要注意（対応済み）の緑の輪の太さ（輪の外側の大きさは、白い縁があった時と同じ）。 */
+private val HANDLED_RING = 4.5.dp
 
 /** 確認状態の丸（[StatusMark] の本体。対応済みの小さなチェックは除く）。 */
 @Composable
 private fun StatusCircle(status: ReviewStatus, modifier: Modifier, size: Dp) {
     val colors = AppWatchTheme.colors
-    val textSize = (size.value * 0.55f).sp
     val (background, foreground, mark) = when (status) {
-        ReviewStatus.UNCONFIRMED -> Triple(Color.Transparent, colors.unconfirmed, R.string.mark_unconfirmed)
-        ReviewStatus.OK -> Triple(colors.ok, colors.onOk, R.string.mark_ok)
-        ReviewStatus.CAUTION, ReviewStatus.CAUTION_HANDLED -> Triple(colors.danger, colors.onDanger, R.string.mark_caution)
+        ReviewStatus.UNCONFIRMED -> Triple(Color.Transparent, colors.unconfirmed, R.drawable.ic_mark_question)
+        ReviewStatus.OK -> Triple(colors.ok, colors.onOk, R.drawable.ic_mark_check)
+        ReviewStatus.CAUTION, ReviewStatus.CAUTION_HANDLED -> Triple(colors.danger, colors.onDanger, R.drawable.ic_mark_exclamation)
     }
     Box(
         modifier = modifier
@@ -292,11 +290,14 @@ private fun StatusCircle(status: ReviewStatus, modifier: Modifier, size: Dp) {
                 )
             }
         }
-        Text(
-            text = stringResource(mark),
-            color = foreground,
-            fontSize = textSize,
-            fontWeight = FontWeight.Bold,
+        Icon(
+            painter = painterResource(mark),
+            contentDescription = null,
+            tint = foreground,
+            modifier = Modifier.size(size * MARK_SYMBOL_RATIO),
         )
     }
 }
+
+/** 丸の大きさに対する、中の記号の絵の大きさ。 */
+internal const val MARK_SYMBOL_RATIO = 0.72f

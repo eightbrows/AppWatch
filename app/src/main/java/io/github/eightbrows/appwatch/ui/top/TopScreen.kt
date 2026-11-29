@@ -571,14 +571,12 @@ private fun NewAppCard(app: AppSummary, actions: TopActions) {
         border = border,
         modifier = Modifier.fillMaxWidth(),
     ) {
-        // 無効のアプリは、カード全体を薄く（灰色寄りに）する（字・アイコンは読める濃さ）
+        // 無効のアプリは、アイコン・アプリ名・日付だけを薄くする（字・アイコンは読める濃さ）。札・メモ・ボタンは薄くしない
         Column(
-            Modifier
-                .alpha(if (disabled) DISABLED_CONTENT_ALPHA else 1f)
-                .padding(16.dp),
+            Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.alpha(if (disabled) DISABLED_CONTENT_ALPHA else 1f), verticalAlignment = Alignment.CenterVertically) {
                 Box {
                     AppIcon(name = shownAppName(app.name, app.isSelf), packageName = app.packageName, versionKey = app.versionName, dimmed = disabled)
                     if (isCaution) {
@@ -605,8 +603,8 @@ private fun NewAppCard(app: AppSummary, actions: TopActions) {
 
             DisabledChipAndReasons(app, reasons, Modifier, onExplain = { actions.onExplainReasons(app) })
 
-            // 管理者メモの1行目（札より下、ボタンより上）
-            MemoLine(app.adminMemo, onDisabledRow = disabled)
+            // 管理者メモ（札より下、ボタンより上）。要注意（対応待ち）のカードは全文（4行まで）、ほかは1行目
+            MemoLine(app.adminMemo, onDisabledRow = disabled, full = isCaution)
 
             // 各カード（要注意を含む）に「削除する」と「詳しく」。消し方はアプリの種類で変わる。無効のアプリは「Android のアプリ情報」
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -761,16 +759,17 @@ private fun AppRow(app: AppSummary, showStatus: Boolean, actions: TopActions) {
         color = if (disabled) colors.disabledRow else MaterialTheme.colorScheme.surface,
         modifier = Modifier.fillMaxWidth(),
     ) {
-        // 無効のアプリは、行全体を薄く（灰色寄りに）する（字・アイコンは読める濃さ）
+        // 無効のアプリは、アイコン・アプリ名・日付だけを薄くする（字・アイコンは読める濃さ）。札・メモ・ボタンは薄くしない
+        val dim = if (disabled) DISABLED_CONTENT_ALPHA else 1f
         Row(
-            modifier = Modifier
-                .alpha(if (disabled) DISABLED_CONTENT_ALPHA else 1f)
-                .padding(horizontal = 12.dp, vertical = 12.dp),
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             // 確認状態の印はアイコンの右下に重ねる（幅の狭い端末でも名前の幅を確保するため）
             Box {
-                AppIcon(name = shownAppName(app.name, app.isSelf), packageName = app.packageName, size = 44.dp, versionKey = app.versionName, dimmed = disabled)
+                Box(Modifier.alpha(dim)) {
+                    AppIcon(name = shownAppName(app.name, app.isSelf), packageName = app.packageName, size = 44.dp, versionKey = app.versionName, dimmed = disabled)
+                }
                 if (showStatus) {
                     StatusMark(
                         status = app.reviewStatus,
@@ -785,15 +784,17 @@ private fun AppRow(app: AppSummary, showStatus: Boolean, actions: TopActions) {
             }
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
-                AppName(app, style = MaterialTheme.typography.titleMedium)
-                if (app.kind == AppKind.USER_INSTALLED) {
-                    // 幅が狭いので、追加日時と入手元は行を分ける（「Google Play」の途中で折り返さないように）
-                    RowDetail(addedText(app, withSource = false))
-                    // 入手元の札を出すときは、同じことを書かない
-                    if (!ReviewReason.hidesSourceText(reasons)) RowDetail(stringResource(app.source.labelRes()))
-                } else {
-                    // プリインストール・システムは追加日時や入手元に意味がないので、種類を出す
-                    RowDetail(stringResource(app.kind.labelRes()))
+                Column(Modifier.alpha(dim)) {
+                    AppName(app, style = MaterialTheme.typography.titleMedium)
+                    if (app.kind == AppKind.USER_INSTALLED) {
+                        // 幅が狭いので、追加日時と入手元は行を分ける（「Google Play」の途中で折り返さないように）
+                        RowDetail(addedText(app, withSource = false))
+                        // 入手元の札を出すときは、同じことを書かない
+                        if (!ReviewReason.hidesSourceText(reasons)) RowDetail(stringResource(app.source.labelRes()))
+                    } else {
+                        // プリインストール・システムは追加日時や入手元に意味がないので、種類を出す
+                        RowDetail(stringResource(app.kind.labelRes()))
+                    }
                 }
                 DisabledChipAndReasons(app, reasons, Modifier.padding(top = 6.dp), onExplain = { actions.onExplainReasons(app) })
                 // 管理者メモの1行目（札より下の一番下）

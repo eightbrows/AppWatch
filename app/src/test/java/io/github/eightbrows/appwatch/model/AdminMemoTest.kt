@@ -34,6 +34,13 @@ class AdminMemoTest {
     }
 
     @Test
+    fun 要注意のカードの全文は改行のまま_前後の空白は除く() {
+        assertEquals("学校で使う\n先生から指定", AdminMemo.full("  学校で使う\n先生から指定\n "))
+        assertNull(AdminMemo.full(" \n "))
+        assertNull(AdminMemo.full(null))
+    }
+
+    @Test
     fun 長いメモは切らずに返す_切るのは画面() {
         val long = "あ".repeat(200)
         assertEquals(long, AdminMemo.firstLine(long))

@@ -135,12 +135,13 @@ private fun styleOf(context: Context, status: WidgetStatus): WidgetStyle {
         WidgetTone.GREEN -> R.color.widget_green to R.color.widget_green_title
     }
     val (icon, symbol) = when (WidgetLook.markOf(status)) {
-        WidgetMark.EXCLAMATION -> null to context.getString(R.string.mark_caution)
-        WidgetMark.PAUSE -> R.drawable.ic_widget_pause to ""
-        WidgetMark.QUESTION -> null to context.getString(R.string.mark_unconfirmed)
+        // 記号はベクターの絵（丸の中心に来るように描いたもの。アプリの中の印と同じ）
+        WidgetMark.EXCLAMATION -> R.drawable.ic_mark_exclamation to ""
+        WidgetMark.PAUSE -> R.drawable.ic_mark_pause to ""
+        WidgetMark.QUESTION -> R.drawable.ic_mark_question to ""
         WidgetMark.GEAR -> R.drawable.ic_widget_settings to ""
-        WidgetMark.INFO -> null to context.getString(R.string.mark_info)
-        WidgetMark.CHECK -> R.drawable.ic_widget_check to ""
+        WidgetMark.INFO -> R.drawable.ic_mark_info to ""
+        WidgetMark.CHECK -> R.drawable.ic_mark_check to ""
     }
     return WidgetStyle(background, label, circle, icon, symbol, dayNight(context, labelColor), dayNight(context, titleColor))
 }

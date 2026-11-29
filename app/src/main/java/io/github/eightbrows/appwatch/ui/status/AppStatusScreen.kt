@@ -946,14 +946,14 @@ private fun BulkActions(onSelect: (ReviewStatus) -> Unit) {
                 shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = colors.ok, contentColor = colors.onOk),
                 contentPadding = PaddingValues(horizontal = 4.dp),
-            ) { BulkLabel(R.string.mark_ok, R.string.status_ok) }
+            ) { BulkLabel(R.drawable.ic_mark_check, R.string.status_ok) }
             Button(
                 onClick = { onSelect(ReviewStatus.CAUTION) },
                 modifier = buttonModifier,
                 shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = colors.danger, contentColor = colors.onDanger),
                 contentPadding = PaddingValues(horizontal = 4.dp),
-            ) { BulkLabel(R.string.mark_caution, R.string.status_group_caution, R.string.caution_pending_short) }
+            ) { BulkLabel(R.drawable.ic_mark_exclamation, R.string.status_group_caution, R.string.caution_pending_short) }
             OutlinedButton(
                 onClick = { onSelect(ReviewStatus.CAUTION_HANDLED) },
                 modifier = buttonModifier,
@@ -969,25 +969,27 @@ private fun BulkActions(onSelect: (ReviewStatus) -> Unit) {
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
                 contentPadding = PaddingValues(horizontal = 4.dp),
-            ) { BulkLabel(R.string.mark_unconfirmed, R.string.status_action_unconfirmed) }
+            ) { BulkLabel(R.drawable.ic_mark_question, R.string.status_action_unconfirmed) }
         }
     }
 }
 
 /**
  * まとめて変えるボタンの字：上に印、下に名前（[detail] があれば2行目。狭いので名前は折り返してよい）。
- * [mark] が null なら、要注意（対応済み）の印（緑の輪で囲んだ赤い丸の「!」）を一覧と同じ形で小さく出す。
+ * [mark] は記号の絵（ic_mark_*）。null なら、要注意（対応済み）の印（緑の輪で囲んだ赤い丸の「!」）を一覧と同じ形で小さく出す。
  */
 @Composable
 private fun BulkLabel(mark: Int?, label: Int, detail: Int? = null) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         if (mark != null) {
-            Text(stringResource(mark), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+            // 記号はベクターの絵（確認状態の印と同じ形。色はボタンの字の色）
+            Icon(painterResource(mark), contentDescription = null, modifier = Modifier.padding(vertical = 1.dp).size(20.dp))
         } else {
             StatusMark(
                 status = ReviewStatus.CAUTION_HANDLED,
-                size = 18.dp,
-                modifier = Modifier.padding(vertical = 2.dp).clearAndSetSemantics {},
+                // 緑の輪（4.5dp）は印の外側に描くので、上下に輪の分の余白を取る
+                size = 15.dp,
+                modifier = Modifier.padding(vertical = 5.dp).clearAndSetSemantics {},
             )
         }
         Text(
