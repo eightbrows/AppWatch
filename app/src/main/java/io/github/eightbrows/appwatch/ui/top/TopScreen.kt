@@ -74,6 +74,7 @@ import io.github.eightbrows.appwatch.ui.components.DisabledChip
 import io.github.eightbrows.appwatch.ui.components.MemoLine
 import io.github.eightbrows.appwatch.ui.components.AppIcon
 import io.github.eightbrows.appwatch.ui.components.AppSearchField
+import io.github.eightbrows.appwatch.ui.components.ReasonChip
 import io.github.eightbrows.appwatch.ui.components.ReasonChips
 import io.github.eightbrows.appwatch.ui.components.ReasonExplanationSheet
 import io.github.eightbrows.appwatch.ui.components.withDaysAgo
@@ -659,8 +660,9 @@ private fun AppName(app: AppSummary, style: TextStyle) {
 }
 
 /**
- * 要注意（対応済み）の緑の「対応済み」の札、無効のアプリの灰色の「無効」の札（確認状態の画面と同じ部品）と、
- * 確認が必要になった理由の札。「対応済み」「無効」の札は読み上げでも読む（行・カードの読み上げに入る）。
+ * 要注意（対応済み）の緑の「対応済み」の札、無効のアプリの「無効化」の札（確認状態の画面と同じ部品）と、
+ * 確認が必要になった理由の札。「対応済み」「無効化」の札は読み上げでも読む（行・カードの読み上げに入る）。
+ * 札は確認状態の画面と同じく横に並べ、入りきらなければ折り返す。理由の札は押すと注意の説明を開く。
  */
 @Composable
 private fun DisabledChipAndReasons(app: AppSummary, reasons: List<ReviewReason>, modifier: Modifier, onExplain: () -> Unit) {
@@ -669,15 +671,23 @@ private fun DisabledChipAndReasons(app: AppSummary, reasons: List<ReviewReason>,
         ReasonChips(reasons, modifier, onClick = onExplain)
         return
     }
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    val clickLabel = stringResource(R.string.reason_open_explanation)
+    FlowRow(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
         if (handled) HandledChip()
-        if (app.isEnabled) {
-            ReasonChips(reasons, onClick = onExplain)
-            return@Column
+        if (!app.isEnabled) DisabledChip()
+        reasons.forEach { reason ->
+            ReasonChip(
+                reason,
+                Modifier
+                    .clip(RoundedCornerShape(8.dp))
+                    .clickable(onClickLabel = clickLabel, role = Role.Button, onClick = onExplain),
+            )
         }
-        // 行・カードの地が灰色なので、札は濃い緑に白い字（停止の印）にして見分けられるようにする
-        DisabledChip()
-        ReasonChips(reasons, onClick = onExplain)
     }
 }
 

@@ -353,7 +353,7 @@ internal fun Header(entry: AppStatusEntry, loadIcon: Boolean = true) {
                         content = AppWatchTheme.colors.onWarningChip,
                     )
                 }
-                // 「無効」の札は、トップ・確認状態の画面と同じ濃い緑に白い字（停止の印）
+                // 「無効化」の札は、トップ・確認状態の画面と同じ（濃い灰色に白い字、緑の✓）
                 if (entry.isPresent && !entry.isEnabled) {
                     DisabledChip()
                 }

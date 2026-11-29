@@ -716,12 +716,10 @@ internal fun ReinstallBadge() {
     )
 }
 
-/** 初期化の行の印（アイコンの代わり）。 */
+/** 初期化の行の印（アイコンの代わり）。色は「初期化」の札と同じ灰色（その他）。 */
 @Composable
 private fun ResetMark() {
-    val colors = AppWatchTheme.colors
-    val container = colors.dangerContainer
-    val content = colors.onDangerContainer
+    val (container, content) = typeColors(ChangeType.RESET)
     Box(Modifier.width(64.dp), contentAlignment = Alignment.TopCenter) {
         Text(
             text = stringResource(R.string.history_mark_reset),
@@ -738,33 +736,43 @@ private fun ResetMark() {
     }
 }
 
-/** 変化の種類ごとの色（言葉の札と、アイコンの右下の印）。 */
+/** 安全側（消えた・止まった）の変化か。札・丸い印を濃い灰色の地にし、印を緑にする。 */
+private val ChangeType.isSafeSide: Boolean
+    get() = this == ChangeType.REMOVED || this == ChangeType.DISABLED
+
+/**
+ * 変化の種類ごとの色（言葉の札と、アイコンの右下の印）。色の意味は仕様書 6章の「札の色の意味」のとおり：
+ * 青＝入った・変わった（追加・更新・有効化）、濃い灰色＋緑の印＝安全側（削除・無効化）、
+ * オレンジ＝注意して見てほしい（署名が変わった・入れてすぐ消した）、灰色＝その他（初期化）。
+ */
 @Composable
 private fun typeColors(type: ChangeType): Pair<Color, Color> {
     val colors = AppWatchTheme.colors
     val scheme = MaterialTheme.colorScheme
     return when (type) {
-        ChangeType.ADDED -> scheme.primary to scheme.onPrimary
-        ChangeType.REMOVED, ChangeType.QUICK_REMOVED -> colors.warningStrong to Color.White
-        ChangeType.UPDATED -> scheme.secondary to scheme.onSecondary
-        ChangeType.ENABLED -> colors.ok to colors.onOk
-        ChangeType.DISABLED -> colors.unconfirmed to Color.White
-        ChangeType.SIGNATURE_CHANGED -> colors.danger to colors.onDanger
+        ChangeType.ADDED, ChangeType.UPDATED, ChangeType.ENABLED -> scheme.primary to scheme.onPrimary
+        ChangeType.REMOVED, ChangeType.DISABLED -> colors.safeChip to colors.onSafeChip
+        ChangeType.SIGNATURE_CHANGED, ChangeType.QUICK_REMOVED -> colors.warningStrong to Color.White
         else -> colors.unconfirmed to Color.White
     }
 }
 
-/** アイコンの右下の、変化の種類の印（＋ − ↑ ✓ ‖ !）。言葉は行の中の札で出すので、読み上げは札に任せる。 */
+/**
+ * アイコンの右下の、変化の種類の印。記号で種類を見分け、色は札と同じ：
+ * 追加（青に＋）・更新（青に↑）・有効化（青に電源）・削除（灰色に緑の−）・無効化（灰色に緑の✓）・
+ * 署名が変わった（オレンジに!）・入れてすぐ消した（オレンジに−）。言葉は行の中の札で出すので、読み上げは札に任せる。
+ */
 @Composable
 internal fun TypeBadge(type: ChangeType) {
-    val (container, content) = typeColors(type)
+    val (container, text) = typeColors(type)
+    val content = if (type.isSafeSide) AppWatchTheme.colors.safeMark else text
     // 記号はベクターの絵（丸の中心に来るように描いたもの。確認状態の印と同じ）
     val symbol = when (type) {
         ChangeType.ADDED -> R.drawable.ic_mark_plus
         ChangeType.REMOVED, ChangeType.QUICK_REMOVED -> R.drawable.ic_mark_minus
         ChangeType.UPDATED -> R.drawable.ic_mark_up
-        ChangeType.ENABLED -> R.drawable.ic_mark_check
-        ChangeType.DISABLED -> R.drawable.ic_mark_pause
+        ChangeType.ENABLED -> R.drawable.ic_mark_power
+        ChangeType.DISABLED -> R.drawable.ic_mark_check
         else -> R.drawable.ic_mark_exclamation
     }
     Box(
@@ -779,7 +787,7 @@ internal fun TypeBadge(type: ChangeType) {
     }
 }
 
-/** 変化の種類の言葉の札（名前の前）。 */
+/** 変化の種類の言葉の札（名前の前）。削除・無効化は、アプリの状態の「無効化」の札と同じ形（先頭に緑の「✓」）。 */
 @Composable
 internal fun TypeLabel(type: ChangeType) {
     val (container, content) = typeColors(type)
@@ -793,17 +801,33 @@ internal fun TypeLabel(type: ChangeType) {
         ChangeType.QUICK_REMOVED -> R.string.history_type_quick_removed
         else -> R.string.history_type_reset
     }
-    Text(
-        text = stringResource(label),
+    Row(
         modifier = Modifier
             .clip(RoundedCornerShape(6.dp))
             .background(container)
             .padding(horizontal = 6.dp, vertical = 1.dp),
-        style = MaterialTheme.typography.labelSmall,
-        fontWeight = FontWeight.Bold,
-        color = content,
-    )
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (type.isSafeSide) {
+            Icon(
+                painterResource(R.drawable.ic_mark_check),
+                contentDescription = null,
+                tint = AppWatchTheme.colors.safeMark,
+                modifier = Modifier.size(TYPE_LABEL_ICON_SIZE),
+            )
+            Spacer(Modifier.width(2.dp))
+        }
+        Text(
+            text = stringResource(label),
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.Bold,
+            color = content,
+        )
+    }
 }
+
+/** 変化の種類の札の印の大きさ（札の字が小さいので、確認状態の画面の札の印より一回り小さい）。 */
+private val TYPE_LABEL_ICON_SIZE = 14.dp
 
 /** 下部に固定の「この結果を共有」。表示中の行がないときは押せない。 */
 @Composable

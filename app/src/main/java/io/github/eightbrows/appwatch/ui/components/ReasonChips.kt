@@ -84,24 +84,36 @@ fun HandledChip(modifier: Modifier = Modifier) {
     )
 }
 
-/** 「無効」の札（濃い緑の地・白い字、先頭に停止の印）。トップ・確認状態の画面・アプリの詳細で同じ。 */
+/**
+ * アプリの状態の「無効化」の札（安全側の形：濃い灰色の地・白い字、先頭に緑の「✓」）。
+ * トップ・確認状態の画面・アプリの詳細で同じ。履歴と比較の「削除」「無効化」の札も同じ色。
+ */
 @Composable
 fun DisabledChip(modifier: Modifier = Modifier) {
+    val colors = AppWatchTheme.colors
     LabelChip(
         text = stringResource(R.string.app_disabled_label),
-        container = AppWatchTheme.colors.disabledChip,
-        content = Color.White,
+        container = colors.safeChip,
+        content = colors.onSafeChip,
         modifier = modifier,
-        icon = R.drawable.ic_mark_pause,
+        icon = R.drawable.ic_mark_check,
+        iconTint = colors.safeMark,
     )
 }
 
 /**
  * 札（理由の札と同じ形）。確認状態の画面の「すぐ消された」（オレンジ）・「事前登録」（青）にも使う。
- * [icon] があれば、字の前に印の絵（ic_mark_*。字と同じ色）を置く。印は字と上下の中心をそろえ、読み上げには出さない。
+ * [icon] があれば、字の前に印の絵（ic_mark_*。色は [iconTint]、ふつうは字と同じ色）を置く。印は字と上下の中心をそろえ、読み上げには出さない。
  */
 @Composable
-fun LabelChip(text: String, container: Color, content: Color, modifier: Modifier = Modifier, @DrawableRes icon: Int? = null) {
+fun LabelChip(
+    text: String,
+    container: Color,
+    content: Color,
+    modifier: Modifier = Modifier,
+    @DrawableRes icon: Int? = null,
+    iconTint: Color = content,
+) {
     Row(
         modifier = modifier
             .clip(RoundedCornerShape(8.dp))
@@ -110,7 +122,7 @@ fun LabelChip(text: String, container: Color, content: Color, modifier: Modifier
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) {
-            Icon(painterResource(icon), contentDescription = null, tint = content, modifier = Modifier.size(CHIP_ICON_SIZE))
+            Icon(painterResource(icon), contentDescription = null, tint = iconTint, modifier = Modifier.size(CHIP_ICON_SIZE))
             Spacer(Modifier.width(CHIP_ICON_GAP))
         }
         Text(

@@ -49,7 +49,7 @@
     <string name="app_added_at">%1$s に追加</string>
     <string name="app_added_at_with_source">%1$s に追加 ・ %2$s</string>
     <string name="app_self_label">本アプリ</string>
-    <string name="app_disabled_label">無効</string>
+    <string name="app_disabled_label">無効化</string>
     <string name="app_admin_memo">管理者メモ</string>
     <string name="action_delete_app">削除する</string>
     <string name="action_details">詳しく</string>
