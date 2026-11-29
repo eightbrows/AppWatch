@@ -62,6 +62,7 @@ import io.github.eightbrows.appwatch.R
 import io.github.eightbrows.appwatch.data.status.AppStatusEntry
 import io.github.eightbrows.appwatch.data.status.AppStatusRules
 import io.github.eightbrows.appwatch.data.status.StatusFilter
+import io.github.eightbrows.appwatch.ui.components.MemoLine
 import io.github.eightbrows.appwatch.ui.components.LabelChip
 import io.github.eightbrows.appwatch.model.AppKind
 import io.github.eightbrows.appwatch.model.ReviewStatus
@@ -656,7 +657,13 @@ private fun StatusRow(
     /** 「最近の更新」の行：入手元・日時の行の代わりに、最終更新日時を出す */
     showUpdated: Boolean = false,
 ) {
-    val rowColor = if (isSelected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surface
+    // 無効のアプリの行は、一段濃い灰色の地（トップと同じ）
+    val disabledRow = entry.isPresent && !entry.isEnabled
+    val rowColor = when {
+        isSelected -> MaterialTheme.colorScheme.secondaryContainer
+        disabledRow -> AppWatchTheme.colors.disabledRow
+        else -> MaterialTheme.colorScheme.surface
+    }
     Surface(
         shape = RoundedCornerShape(14.dp),
         color = rowColor,
@@ -780,21 +787,8 @@ private fun StatusRowText(entry: AppStatusEntry, statusForReader: Boolean, showU
             SourceLine(entry, withSource = !ReviewReason.hidesSourceText(reasons))
         }
         RowWarnings(entry, reasons)
-        entry.adminMemo?.takeIf { it.isNotBlank() }?.let { memo ->
-            Text(
-                text = stringResource(R.string.status_row_memo, memo),
-                modifier = Modifier
-                    .padding(top = 4.dp)
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(MaterialTheme.colorScheme.surfaceContainerHighest)
-                    .padding(horizontal = 8.dp, vertical = 6.dp),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 3,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
+        // 管理者メモの1行目（札より下の一番下）
+        MemoLine(entry.adminMemo, onDisabledRow = entry.isPresent && !entry.isEnabled, modifier = Modifier.padding(top = 4.dp))
     }
 }
 
@@ -882,7 +876,7 @@ private fun RowWarnings(entry: AppStatusEntry, reasons: List<ReviewReason>) {
         if (disabled) {
             LabelChip(
                 text = stringResource(R.string.app_disabled_label),
-                container = AppWatchTheme.colors.unconfirmed,
+                container = AppWatchTheme.colors.disabledChip,
                 content = Color.White,
             )
         }
@@ -967,7 +961,7 @@ private fun BulkActions(onSelect: (ReviewStatus) -> Unit) {
                 border = BorderStroke(2.dp, colors.danger),
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.danger),
                 contentPadding = PaddingValues(horizontal = 2.dp),
-            ) { BulkLabel(R.string.mark_caution_handled, R.string.status_group_caution, R.string.caution_handled_short) }
+            ) { BulkLabel(null, R.string.status_group_caution, R.string.caution_handled_short) }
             OutlinedButton(
                 onClick = { onSelect(ReviewStatus.UNCONFIRMED) },
                 modifier = buttonModifier,
@@ -980,11 +974,22 @@ private fun BulkActions(onSelect: (ReviewStatus) -> Unit) {
     }
 }
 
-/** まとめて変えるボタンの字：上に印、下に名前（[detail] があれば2行目。狭いので名前は折り返してよい）。 */
+/**
+ * まとめて変えるボタンの字：上に印、下に名前（[detail] があれば2行目。狭いので名前は折り返してよい）。
+ * [mark] が null なら、要注意（対応済み）の印（緑の輪で囲んだ赤い丸の「!」）を一覧と同じ形で小さく出す。
+ */
 @Composable
-private fun BulkLabel(mark: Int, label: Int, detail: Int? = null) {
+private fun BulkLabel(mark: Int?, label: Int, detail: Int? = null) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(stringResource(mark), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+        if (mark != null) {
+            Text(stringResource(mark), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+        } else {
+            StatusMark(
+                status = ReviewStatus.CAUTION_HANDLED,
+                size = 18.dp,
+                modifier = Modifier.padding(vertical = 2.dp).clearAndSetSemantics {},
+            )
+        }
         Text(
             text = stringResource(label),
             style = MaterialTheme.typography.labelMedium.copy(lineBreak = LineBreak.Heading),

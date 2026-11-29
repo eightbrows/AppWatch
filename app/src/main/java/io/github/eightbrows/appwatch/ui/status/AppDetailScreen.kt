@@ -356,7 +356,7 @@ internal fun Header(entry: AppStatusEntry, loadIcon: Boolean = true) {
                 if (entry.isPresent && !entry.isEnabled) {
                     LabelChip(
                         text = stringResource(R.string.app_disabled_label),
-                        container = AppWatchTheme.colors.unconfirmed,
+                        container = AppWatchTheme.colors.disabledChip,
                         content = Color.White,
                     )
                 }

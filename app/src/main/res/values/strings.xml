@@ -120,6 +120,8 @@
     <string name="status_group_caution">Caution</string>
     <string name="caution_pending_short">Pending</string>
     <string name="caution_handled_short">Handled</string>
+    <!-- 一覧の管理者メモの1行の読み上げ -->
+    <string name="row_memo_spoken">Helper\'s note: %1$s</string>
 
     <!-- 設定メニュー -->
     <string name="settings_title">Settings</string>
@@ -420,7 +422,6 @@
     <string name="status_row_quick_removed_range">Not installed (removed between %1$s)</string>
     <string name="status_badge_quick_removed">Quickly removed</string>
     <string name="status_row_not_installed">Not installed</string>
-    <string name="status_row_memo">Note: %1$s</string>
     <string name="status_reinstalled_at">Found again %1$s</string>
     <string name="status_signature_changed_at">Found %1$s</string>
     <!-- お知らせ（「元に戻す」付き） -->

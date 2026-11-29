@@ -68,8 +68,8 @@ fun AppIconWithMark(
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .size(ROW_MARK_OUTER)
-                .clip(CircleShape)
-                .background(ringColor)
+                // 切り抜かない（要注意（対応済み）の緑の輪は、印の外側に描く）
+                .background(ringColor, CircleShape)
                 .padding(ROW_MARK_RING),
             contentAlignment = Alignment.Center,
         ) {

@@ -70,6 +70,7 @@ import io.github.eightbrows.appwatch.model.AppKind
 import io.github.eightbrows.appwatch.model.AppSummary
 import io.github.eightbrows.appwatch.model.RemoveAction
 import io.github.eightbrows.appwatch.model.ReviewStatus
+import io.github.eightbrows.appwatch.ui.components.MemoLine
 import io.github.eightbrows.appwatch.ui.components.AppIcon
 import io.github.eightbrows.appwatch.ui.components.AppSearchField
 import io.github.eightbrows.appwatch.ui.components.ReasonChips
@@ -566,7 +567,7 @@ private fun NewAppCard(app: AppSummary, actions: TopActions) {
     Surface(
         onClick = { actions.onShowDetails(app) },
         shape = RoundedCornerShape(18.dp),
-        color = if (disabled) colors.segmentTrack else MaterialTheme.colorScheme.surface,
+        color = if (disabled) colors.disabledRow else MaterialTheme.colorScheme.surface,
         border = border,
         modifier = Modifier.fillMaxWidth(),
     ) {
@@ -604,9 +605,8 @@ private fun NewAppCard(app: AppSummary, actions: TopActions) {
 
             DisabledChipAndReasons(app, reasons, Modifier, onExplain = { actions.onExplainReasons(app) })
 
-            if (isCaution && !app.adminMemo.isNullOrBlank()) {
-                AdminMemoBox(app.adminMemo)
-            }
+            // 管理者メモの1行目（札より下、ボタンより上）
+            MemoLine(app.adminMemo, onDisabledRow = disabled)
 
             // 各カード（要注意を含む）に「削除する」と「詳しく」。消し方はアプリの種類で変わる。無効のアプリは「Android のアプリ情報」
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -679,7 +679,7 @@ private fun DisabledChipAndReasons(app: AppSummary, reasons: List<ReviewReason>,
         // 行・カードの地が灰色なので、札は濃い灰色に白い字にして見分けられるようにする
         LabelChip(
             text = stringResource(R.string.app_disabled_label),
-            container = AppWatchTheme.colors.unconfirmed,
+            container = AppWatchTheme.colors.disabledChip,
             content = Color.White,
         )
         ReasonChips(reasons, onClick = onExplain)
@@ -712,30 +712,6 @@ private fun addedText(app: AppSummary, withSource: Boolean): AnnotatedString {
         stringResource(R.string.app_added_at, date)
     }
     return withDaysAgo(text, app.installedAt)
-}
-
-@Composable
-private fun AdminMemoBox(memo: String) {
-    val colors = AppWatchTheme.colors
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(colors.dangerContainer)
-            .padding(horizontal = 14.dp, vertical = 12.dp),
-    ) {
-        Text(
-            text = stringResource(R.string.app_admin_memo),
-            style = MaterialTheme.typography.labelSmall,
-            color = colors.onDangerContainer,
-        )
-        Spacer(Modifier.height(4.dp))
-        Text(
-            text = memo,
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
-    }
 }
 
 @Composable
@@ -782,7 +758,7 @@ private fun AppRow(app: AppSummary, showStatus: Boolean, actions: TopActions) {
     Surface(
         onClick = { actions.onShowDetails(app) },
         shape = RoundedCornerShape(14.dp),
-        color = if (disabled) colors.segmentTrack else MaterialTheme.colorScheme.surface,
+        color = if (disabled) colors.disabledRow else MaterialTheme.colorScheme.surface,
         modifier = Modifier.fillMaxWidth(),
     ) {
         // 無効のアプリは、行全体を薄く（灰色寄りに）する（字・アイコンは読める濃さ）
@@ -802,8 +778,8 @@ private fun AppRow(app: AppSummary, showStatus: Boolean, actions: TopActions) {
                         modifier = Modifier
                             .align(Alignment.BottomEnd)
                             .offset(x = 5.dp, y = 5.dp)
-                            .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.surface),
+                            // 切り抜かない（要注意（対応済み）の緑の輪は印の外側に描く）
+                            .background(if (disabled) colors.disabledRow else MaterialTheme.colorScheme.surface, CircleShape),
                     )
                 }
             }
@@ -820,6 +796,8 @@ private fun AppRow(app: AppSummary, showStatus: Boolean, actions: TopActions) {
                     RowDetail(stringResource(app.kind.labelRes()))
                 }
                 DisabledChipAndReasons(app, reasons, Modifier.padding(top = 6.dp), onExplain = { actions.onExplainReasons(app) })
+                // 管理者メモの1行目（札より下の一番下）
+                MemoLine(app.adminMemo, onDisabledRow = disabled, modifier = Modifier.padding(top = 6.dp))
             }
             // 無効のアプリは「削除」ではなく「アプリ情報」（そこから有効に戻せる）
             when (app.topAction) {

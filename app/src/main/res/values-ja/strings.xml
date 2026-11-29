@@ -115,6 +115,7 @@
     <string name="status_group_caution">要注意</string>
     <string name="caution_pending_short">対応待ち</string>
     <string name="caution_handled_short">対応済み</string>
+    <string name="row_memo_spoken">管理者メモ：%1$s</string>
 
     <!-- 設定メニュー -->
     <string name="settings_title">設定</string>
@@ -405,7 +406,6 @@
     <string name="status_row_quick_removed_range">未導入（%1$s の間に削除）</string>
     <string name="status_badge_quick_removed">すぐ消された</string>
     <string name="status_row_not_installed">未導入</string>
-    <string name="status_row_memo">管理者メモ：%1$s</string>
     <string name="status_reinstalled_at">%1$s に再検出</string>
     <string name="status_signature_changed_at">%1$s に検出</string>
     <!-- お知らせ（「元に戻す」付き） -->

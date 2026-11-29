@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -27,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
@@ -232,42 +232,35 @@ private fun LetterIcon(name: String, packageName: String, modifier: Modifier, si
 
 /**
  * 確認状態の印（未確認：灰色の点線の丸に「?」／問題なし：緑の丸に「✓」／要注意（対応待ち）：赤の丸に「!」／
- * 要注意（対応済み）：赤の丸に「!」と、右上に小さな緑の丸の「✓」）。
+ * 要注意（対応済み）：赤の丸に「!」を、太い緑の輪（3dp）で囲む。輪の外側に細い白い縁（1.5dp））。
+ * 対応済みの輪は印の大きさの外側に描く（場所は取らない）。並べる所では、印を丸く切り抜かないこと。
  */
 @Composable
 fun StatusMark(status: ReviewStatus, modifier: Modifier = Modifier, size: Dp = 28.dp) {
     val colors = AppWatchTheme.colors
     val description = stringResource(status.labelRes())
     if (status == ReviewStatus.CAUTION_HANDLED) {
-        Box(modifier.size(size).clearAndSetSemantics { contentDescription = description }) {
+        val ring = colors.handledRing
+        Box(
+            modifier
+                .size(size)
+                .drawBehind {
+                    val radius = this.size.minDimension / 2f
+                    drawCircle(Color.White, radius + (HANDLED_RING + HANDLED_EDGE).toPx())
+                    drawCircle(ring, radius + HANDLED_RING.toPx())
+                }
+                .clearAndSetSemantics { contentDescription = description },
+        ) {
             StatusCircle(ReviewStatus.CAUTION, Modifier.matchParentSize(), size)
-            // 右上の小さな緑のチェック（地の色で縁取り、どの色の上でも見分けられるようにする）
-            val badge = size * 0.62f
-            Box(
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .offset(x = badge * 0.3f, y = -badge * 0.3f)
-                    .size(badge)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.surface)
-                    .padding(1.dp)
-                    .clip(CircleShape)
-                    .background(colors.ok),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = stringResource(R.string.mark_ok),
-                    color = colors.onOk,
-                    fontSize = (badge.value * 0.62f).sp,
-                    lineHeight = (badge.value * 0.62f).sp,
-                    fontWeight = FontWeight.Bold,
-                )
-            }
         }
         return
     }
     StatusCircle(status, modifier.clearAndSetSemantics { contentDescription = description }, size)
 }
+
+/** 要注意（対応済み）の緑の輪の太さと、その外側の白い縁の太さ。 */
+private val HANDLED_RING = 3.dp
+private val HANDLED_EDGE = 1.5.dp
 
 /** 確認状態の丸（[StatusMark] の本体。対応済みの小さなチェックは除く）。 */
 @Composable

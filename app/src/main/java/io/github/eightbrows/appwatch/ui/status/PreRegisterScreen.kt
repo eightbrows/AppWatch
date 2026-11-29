@@ -55,6 +55,7 @@ import io.github.eightbrows.appwatch.R
 import io.github.eightbrows.appwatch.data.status.AppStatusEntry
 import io.github.eightbrows.appwatch.data.status.ShareParser
 import io.github.eightbrows.appwatch.model.ReviewStatus
+import io.github.eightbrows.appwatch.ui.components.MemoLine
 import io.github.eightbrows.appwatch.ui.components.AdminTopBar
 import io.github.eightbrows.appwatch.ui.components.StatusMark
 import io.github.eightbrows.appwatch.ui.components.formatShortDate
@@ -339,6 +340,8 @@ private fun RegisteredList(entries: List<AppStatusEntry>, registeredDates: Map<S
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
+                        // 管理者メモの1行目（ほかの一覧と同じ）
+                        MemoLine(entry.adminMemo, modifier = Modifier.padding(top = 4.dp))
                     }
                 }
             }
