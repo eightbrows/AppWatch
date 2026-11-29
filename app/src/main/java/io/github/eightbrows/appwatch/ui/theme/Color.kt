@@ -42,6 +42,11 @@ data class AppWatchColors(
     val onWarningContainer: Color,
     /** 強い警告の色 */
     val warningStrong: Color,
+    /**
+     * オレンジの塗りの札・丸い印の地（履歴と比較の「署名が変わった」「入れてすぐ消した」「再インストール」）。白い字。
+     * 白い字との濃さの比が 4.5:1 以上になる色（ダークは [warningStrong] より少し暗い）。
+     */
+    val orangeChip: Color,
     /** 確認が必要になった理由の札（警告：オレンジ系、要注意：赤系） */
     val warningChip: Color,
     val onWarningChip: Color,
@@ -61,6 +66,11 @@ data class AppWatchColors(
     val safeChip: Color,
     val onSafeChip: Color,
     val safeMark: Color,
+    /**
+     * 履歴と比較の件数ボタンの「削除」「無効化」の数の色（安全側の灰色）。ライトは [safeChip] と同じ。
+     * ダークは暗い地の上で読めるように、同じ灰色の系統の明るい色にする。
+     */
+    val safeCount: Color,
     /** 一覧の管理者メモの1行（薄い黄色の地）。無効の行の中は地の色を合わせる。 */
     val memo: Color,
     val memoOnDisabled: Color,
@@ -93,6 +103,7 @@ internal val LightAppWatchColors = AppWatchColors(
     warningContainer = Color(0xFFFFF3E5),
     onWarningContainer = Color(0xFF8A4300),
     warningStrong = Color(0xFFB8480F),
+    orangeChip = Color(0xFFB8480F),
     warningChip = Color(0xFFFFDDB8),
     onWarningChip = Color(0xFF6B3300),
     dangerChip = Color(0xFFFAD4D0),
@@ -104,6 +115,7 @@ internal val LightAppWatchColors = AppWatchColors(
     safeChip = Color(0xFF4A4D52),
     onSafeChip = Color(0xFFFFFFFF),
     safeMark = Color(0xFF7BD88A),
+    safeCount = Color(0xFF4A4D52),
     memo = Color(0xFFF6F3E6),
     memoOnDisabled = Color(0xFFEDEBE3),
     onMemo = Color(0xFF3A3F46),
@@ -129,6 +141,7 @@ internal val DarkAppWatchColors = AppWatchColors(
     warningContainer = Color(0xFF3A2A1A),
     onWarningContainer = Color(0xFFF6C38F),
     warningStrong = Color(0xFFC75A1E),
+    orangeChip = Color(0xFFB5501A),
     warningChip = Color(0xFF5C3A12),
     onWarningChip = Color(0xFFFFD9AE),
     dangerChip = Color(0xFF6B1F1A),
@@ -140,6 +153,7 @@ internal val DarkAppWatchColors = AppWatchColors(
     safeChip = Color(0xFF6B6E73),
     onSafeChip = Color(0xFFFFFFFF),
     safeMark = Color(0xFFA5EFAE),
+    safeCount = Color(0xFF9EA1A6),
     memo = Color(0xFF3A3624),
     memoOnDisabled = Color(0xFF46433B),
     onMemo = Color(0xFFECE6CF),

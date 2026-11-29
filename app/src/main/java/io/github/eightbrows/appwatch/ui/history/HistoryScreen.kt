@@ -456,7 +456,10 @@ private fun QuickButtons(buttons: List<QuickRange>, highlighted: QuickRange?, on
     }
 }
 
-/** 種類ごとの件数ボタン。押すたびに表示・非表示を切り替える。表示中は青い枠、非表示は灰色の点線。 */
+/**
+ * 種類ごとの件数ボタン。押すたびに表示・非表示を切り替える。表示中は青い枠、非表示は灰色の点線。
+ * 数の色は「札の色の意味」に合わせる：追加・更新は青、削除・無効化は安全側の濃い灰色、署名はオレンジ（非表示の時は灰色）。
+ */
 @Composable
 private fun CountButtons(result: HistoryResult, onToggle: (HistoryKind) -> Unit) {
     val colors = AppWatchTheme.colors
@@ -470,9 +473,11 @@ private fun CountButtons(result: HistoryResult, onToggle: (HistoryKind) -> Unit)
             val label = stringResource(kind.labelRes())
             val countColor = when {
                 !shown -> MaterialTheme.colorScheme.outline
-                kind == HistoryKind.ADDED -> MaterialTheme.colorScheme.primary
-                kind == HistoryKind.REMOVED || kind == HistoryKind.SIGNATURE -> colors.warningStrong
-                else -> MaterialTheme.colorScheme.onSurface
+                else -> when (kind) {
+                    HistoryKind.ADDED, HistoryKind.UPDATED -> MaterialTheme.colorScheme.primary
+                    HistoryKind.REMOVED, HistoryKind.DISABLED -> colors.safeCount
+                    HistoryKind.SIGNATURE -> colors.warningStrong
+                }
             }
             val shape = RoundedCornerShape(12.dp)
             val description = stringResource(R.string.history_kind_desc, label, count)
@@ -708,7 +713,7 @@ internal fun ReinstallBadge() {
         text = stringResource(R.string.history_reinstall),
         modifier = Modifier
             .clip(RoundedCornerShape(4.dp))
-            .background(colors.warningStrong)
+            .background(colors.orangeChip)
             .padding(horizontal = 6.dp, vertical = 1.dp),
         style = MaterialTheme.typography.labelSmall,
         fontWeight = FontWeight.Bold,
@@ -752,7 +757,7 @@ private fun typeColors(type: ChangeType): Pair<Color, Color> {
     return when (type) {
         ChangeType.ADDED, ChangeType.UPDATED, ChangeType.ENABLED -> scheme.primary to scheme.onPrimary
         ChangeType.REMOVED, ChangeType.DISABLED -> colors.safeChip to colors.onSafeChip
-        ChangeType.SIGNATURE_CHANGED, ChangeType.QUICK_REMOVED -> colors.warningStrong to Color.White
+        ChangeType.SIGNATURE_CHANGED, ChangeType.QUICK_REMOVED -> colors.orangeChip to Color.White
         else -> colors.unconfirmed to Color.White
     }
 }

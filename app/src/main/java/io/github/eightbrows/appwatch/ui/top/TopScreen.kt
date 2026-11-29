@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
@@ -578,8 +579,10 @@ private fun NewAppCard(app: AppSummary, actions: TopActions) {
             Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Row(Modifier.alpha(if (disabled) DISABLED_CONTENT_ALPHA else 1f), verticalAlignment = Alignment.CenterVertically) {
-                Box {
+            // アイコンは上寄せ（アプリ名の1行目と上をそろえる。行と同じ）
+            val dim = if (disabled) DISABLED_CONTENT_ALPHA else 1f
+            Row(verticalAlignment = Alignment.Top) {
+                Box(Modifier.alpha(dim)) {
                     AppIcon(name = shownAppName(app.name, app.isSelf), packageName = app.packageName, versionKey = app.versionName, dimmed = disabled)
                     if (isCaution) {
                         StatusMark(
@@ -593,17 +596,18 @@ private fun NewAppCard(app: AppSummary, actions: TopActions) {
                 }
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
-                    AppName(app, style = MaterialTheme.typography.titleLarge)
+                    AppName(app, style = MaterialTheme.typography.titleLarge, dim = dim)
                     // 入手元の札を出すときは、同じことを書かない
                     Text(
                         text = addedText(app, withSource = !ReviewReason.hidesSourceText(reasons)),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.alpha(dim),
                     )
                 }
             }
 
-            DisabledChipAndReasons(app, reasons, Modifier, onExplain = { actions.onExplainReasons(app) })
+            HandledChipAndReasons(app, reasons, Modifier, onExplain = { actions.onExplainReasons(app) })
 
             // 管理者メモ（札より下、ボタンより上）。要注意（対応待ち）のカードは全文（4行まで）、ほかは1行目
             MemoLine(app.adminMemo, onDisabledRow = disabled, full = isCaution)
@@ -641,11 +645,16 @@ private fun NewAppCard(app: AppSummary, actions: TopActions) {
     }
 }
 
-/** アプリ名と「本アプリ」のラベル。幅が足りないときは、名前を詰めずにラベルを次の行に送る。「無効」は下の札で出す。 */
+/**
+ * アプリ名、「本アプリ」のラベル、「無効化」の札（アプリの詳細と同じく名前のすぐ右）。並びは「名前 → 本アプリ → 無効化」。
+ * 幅が足りないときは、名前を詰めずにラベル・札を次の行に送る。
+ * 無効のアプリは名前とラベルだけを [dim] の濃さにし、「無効化」の札は薄くしない。
+ */
 @Composable
-private fun AppName(app: AppSummary, style: TextStyle) {
+private fun AppName(app: AppSummary, style: TextStyle, dim: Float = 1f) {
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
@@ -654,20 +663,24 @@ private fun AppName(app: AppSummary, style: TextStyle) {
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.alpha(dim),
         )
-        if (app.isSelf) NameLabel(stringResource(R.string.app_self_label))
+        if (app.isSelf) {
+            Box(Modifier.alpha(dim)) { NameLabel(stringResource(R.string.app_self_label)) }
+        }
+        if (!app.isEnabled) DisabledChip()
     }
 }
 
 /**
- * 要注意（対応済み）の緑の「対応済み」の札、無効のアプリの「無効化」の札（確認状態の画面と同じ部品）と、
- * 確認が必要になった理由の札。「対応済み」「無効化」の札は読み上げでも読む（行・カードの読み上げに入る）。
+ * 要注意（対応済み）の緑の「対応済み」の札と、確認が必要になった理由の札。「対応済み」の札は読み上げでも読む（行・カードの読み上げに入る）。
  * 札は確認状態の画面と同じく横に並べ、入りきらなければ折り返す。理由の札は押すと注意の説明を開く。
+ * 「無効化」の札はここではなく、アプリ名の横（[AppName]）に出す。
  */
 @Composable
-private fun DisabledChipAndReasons(app: AppSummary, reasons: List<ReviewReason>, modifier: Modifier, onExplain: () -> Unit) {
+private fun HandledChipAndReasons(app: AppSummary, reasons: List<ReviewReason>, modifier: Modifier, onExplain: () -> Unit) {
     val handled = app.reviewStatus == ReviewStatus.CAUTION_HANDLED
-    if (app.isEnabled && !handled) {
+    if (!handled) {
         ReasonChips(reasons, modifier, onClick = onExplain)
         return
     }
@@ -678,8 +691,7 @@ private fun DisabledChipAndReasons(app: AppSummary, reasons: List<ReviewReason>,
         verticalArrangement = Arrangement.spacedBy(6.dp),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-        if (handled) HandledChip()
-        if (!app.isEnabled) DisabledChip()
+        HandledChip()
         reasons.forEach { reason ->
             ReasonChip(
                 reason,
@@ -768,9 +780,10 @@ private fun AppRow(app: AppSummary, showStatus: Boolean, actions: TopActions) {
     ) {
         // 無効のアプリは、アイコン・アプリ名・日付だけを薄くする（字・アイコンは読める濃さ）。札・メモ・ボタンは薄くしない
         val dim = if (disabled) DISABLED_CONTENT_ALPHA else 1f
+        // アイコン（右下の印を含む）は上寄せ（アプリ名の1行目と上をそろえる）。右のボタンは行の上下の中央
         Row(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalAlignment = Alignment.Top,
         ) {
             // 確認状態の印はアイコンの右下に重ねる（幅の狭い端末でも名前の幅を確保するため）
             Box {
@@ -791,8 +804,8 @@ private fun AppRow(app: AppSummary, showStatus: Boolean, actions: TopActions) {
             }
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
+                AppName(app, style = MaterialTheme.typography.titleMedium, dim = dim)
                 Column(Modifier.alpha(dim)) {
-                    AppName(app, style = MaterialTheme.typography.titleMedium)
                     if (app.kind == AppKind.USER_INSTALLED) {
                         // 幅が狭いので、追加日時と入手元は行を分ける（「Google Play」の途中で折り返さないように）
                         RowDetail(addedText(app, withSource = false))
@@ -803,7 +816,7 @@ private fun AppRow(app: AppSummary, showStatus: Boolean, actions: TopActions) {
                         RowDetail(stringResource(app.kind.labelRes()))
                     }
                 }
-                DisabledChipAndReasons(app, reasons, Modifier.padding(top = 6.dp), onExplain = { actions.onExplainReasons(app) })
+                HandledChipAndReasons(app, reasons, Modifier.padding(top = 6.dp), onExplain = { actions.onExplainReasons(app) })
                 // 管理者メモの1行目（札より下の一番下）
                 MemoLine(app.adminMemo, onDisabledRow = disabled, modifier = Modifier.padding(top = 6.dp))
             }
@@ -843,11 +856,13 @@ private fun RowDetail(text: String) {
 }
 
 @Composable
-private fun RowButton(text: String, color: androidx.compose.ui.graphics.Color, onClick: () -> Unit) {
+private fun RowScope.RowButton(text: String, color: androidx.compose.ui.graphics.Color, onClick: () -> Unit) {
     Spacer(Modifier.width(8.dp))
     OutlinedButton(
         onClick = onClick,
-        modifier = Modifier.height(44.dp),
+        modifier = Modifier
+            .align(Alignment.CenterVertically)
+            .height(44.dp),
         shape = RoundedCornerShape(10.dp),
         border = BorderStroke(1.5.dp, color),
         contentPadding = PaddingValues(horizontal = 10.dp),

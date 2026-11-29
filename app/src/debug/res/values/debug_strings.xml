@@ -5,7 +5,9 @@
     <string name="debug_chips_reasons">Reasons to review (warnings, Caution)</string>
     <string name="debug_chips_status">Review status</string>
     <string name="debug_chips_app_state">App state</string>
-    <string name="debug_chips_on_disabled">On a disabled row</string>
+    <string name="debug_chips_on_disabled">On a disabled row (next to the name)</string>
+    <string name="debug_chips_on_disabled_chips">On a disabled row (label row)</string>
+    <string name="debug_chips_sample_name">Sample app</string>
     <string name="debug_chips_name">Next to the name</string>
     <string name="debug_chips_screen">Screen marks</string>
     <string name="debug_chips_memo">Memo line in lists</string>

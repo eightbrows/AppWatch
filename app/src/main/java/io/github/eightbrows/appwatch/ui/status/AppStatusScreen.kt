@@ -751,7 +751,12 @@ private fun StatusRowText(entry: AppStatusEntry, statusForReader: Boolean, showU
     val statusLabel = stringResource(entry.status.labelRes())
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         if (statusForReader) Box(Modifier.clearAndSetSemantics { contentDescription = statusLabel })
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        // 名前 → 本アプリ → 無効化（トップ・アプリの詳細と同じく名前のすぐ右。入りきらなければ札だけ次の行）
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
             // チェックで一度も見ていない（入れてすぐ消した）アプリは、名前の代わりにパッケージ名（「.」の後で折り返す）
             Text(
                 text = if (entry.isInfoUnknown) AppSearch.breakablePackageName(entry.packageName) else shownAppName(entry.name, entry.isSelf),
@@ -759,9 +764,9 @@ private fun StatusRowText(entry: AppStatusEntry, statusForReader: Boolean, showU
                 color = mainColor,
                 maxLines = if (entry.isInfoUnknown) 3 else 2,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f, fill = false),
             )
             if (entry.isSelf) SmallLabel(stringResource(R.string.app_self_label))
+            if (entry.isPresent && !entry.isEnabled) DisabledChip()
         }
         entry.versionName?.takeIf { it.isNotBlank() }?.let {
             Text(stringResource(R.string.format_version, it), style = MaterialTheme.typography.bodySmall, color = subColor)
@@ -855,27 +860,24 @@ private fun SourceLine(entry: AppStatusEntry, withSource: Boolean) {
  */
 @Composable
 private fun RowWarnings(entry: AppStatusEntry, reasons: List<ReviewReason>) {
-    val disabled = entry.isPresent && !entry.isEnabled
+    val handled = entry.status == ReviewStatus.CAUTION_HANDLED
     val preRegisteredOnly = StatusFilter.isPreRegisteredOnly(entry)
-    if (reasons.isEmpty() && !disabled && !preRegisteredOnly && !entry.quickRemoved) return
+    if (reasons.isEmpty() && !handled && !preRegisteredOnly && !entry.quickRemoved) return
     FlowRow(
         modifier = Modifier.padding(top = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-        // 要注意（対応済み）（緑）・入れてすぐ消した（オレンジ）・無効化（濃い灰色に白い字と緑の✓。トップ・アプリの詳細と同じ）・
-        // 事前登録だけ（青）の札。警告の札と同じ形
-        if (entry.status == ReviewStatus.CAUTION_HANDLED) HandledChip()
+        // 要注意（対応済み）（緑）・入れてすぐ消した（オレンジ）・事前登録だけ（青）の札。警告の札と同じ形。
+        // 「無効化」の札は名前の横に出す
+        if (handled) HandledChip()
         if (entry.quickRemoved) {
             LabelChip(
                 text = stringResource(R.string.status_badge_quick_removed),
                 container = AppWatchTheme.colors.warningChip,
                 content = AppWatchTheme.colors.onWarningChip,
             )
-        }
-        if (disabled) {
-            DisabledChip()
         }
         if (preRegisteredOnly) {
             LabelChip(

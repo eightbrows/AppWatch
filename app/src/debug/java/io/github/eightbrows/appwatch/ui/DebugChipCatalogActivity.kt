@@ -88,7 +88,6 @@ private fun ChipCatalog() {
             HandledChip()
         }
         Group(R.string.debug_chips_app_state) {
-            DisabledChip()
             LabelChip(stringResource(R.string.status_badge_quick_removed), colors.warningChip, colors.onWarningChip)
             LabelChip(
                 stringResource(R.string.status_badge_pre_registered),
@@ -96,14 +95,20 @@ private fun ChipCatalog() {
                 MaterialTheme.colorScheme.onPrimaryContainer,
             )
         }
+        // 無効の行：名前の横に「本アプリ」「無効化」、札の行に「対応済み」と理由の札（どれも薄くしない）
         Group(R.string.debug_chips_on_disabled, background = colors.disabledRow) {
-            HandledChip()
+            Text(stringResource(R.string.debug_chips_sample_name), style = MaterialTheme.typography.titleMedium)
+            NameLabel(stringResource(R.string.app_self_label))
             DisabledChip()
+        }
+        Group(R.string.debug_chips_on_disabled_chips, background = colors.disabledRow) {
+            HandledChip()
             ReasonChip(ReviewReason.DEBUG_SIGNATURE)
         }
         Group(R.string.debug_chips_name) {
             SmallLabel(stringResource(R.string.app_self_label))
             NameLabel(stringResource(R.string.app_self_label))
+            DisabledChip()
         }
         Group(R.string.debug_chips_screen) {
             AdminBadge()
