@@ -607,7 +607,7 @@ private fun NewAppCard(app: AppSummary, actions: TopActions) {
                 }
             }
 
-            HandledChipAndReasons(app, reasons, Modifier, onExplain = { actions.onExplainReasons(app) })
+            StateChipsAndReasons(app, reasons, Modifier, onExplain = { actions.onExplainReasons(app) })
 
             // 管理者メモ（札より下、ボタンより上）。要注意（対応待ち）のカードは全文（4行まで）、ほかは1行目
             MemoLine(app.adminMemo, onDisabledRow = disabled, full = isCaution)
@@ -646,9 +646,8 @@ private fun NewAppCard(app: AppSummary, actions: TopActions) {
 }
 
 /**
- * アプリ名、「本アプリ」のラベル、「無効化」の札（アプリの詳細と同じく名前のすぐ右）。並びは「名前 → 本アプリ → 無効化」。
- * 幅が足りないときは、名前を詰めずにラベル・札を次の行に送る。
- * 無効のアプリは名前とラベルだけを [dim] の濃さにし、「無効化」の札は薄くしない。
+ * アプリ名と「本アプリ」のラベル。幅が足りないときは、名前を詰めずにラベルを次の行に送る。
+ * 無効のアプリは [dim] の濃さにする。「無効化」の札は名前の横ではなく、札の行の先頭（[StateChipsAndReasons]）に出す。
  */
 @Composable
 private fun AppName(app: AppSummary, style: TextStyle, dim: Float = 1f) {
@@ -668,19 +667,20 @@ private fun AppName(app: AppSummary, style: TextStyle, dim: Float = 1f) {
         if (app.isSelf) {
             Box(Modifier.alpha(dim)) { NameLabel(stringResource(R.string.app_self_label)) }
         }
-        if (!app.isEnabled) DisabledChip()
     }
 }
 
 /**
- * 要注意（対応済み）の緑の「対応済み」の札と、確認が必要になった理由の札。「対応済み」の札は読み上げでも読む（行・カードの読み上げに入る）。
+ * 札の行：いちばん先頭に無効のアプリの「無効化」の札、次に要注意（対応済み）の緑の「対応済み」の札、確認が必要になった理由の札。
+ * 「無効化」は札の行が折り返してもいつも1つ目。ほかに札がなくても「無効化」だけの行を出す（位置は札の行と同じ）。
+ * 「無効化」「対応済み」の札は読み上げでも読む（行・カードの読み上げに入る）。
  * 札は確認状態の画面と同じく横に並べ、入りきらなければ折り返す。理由の札は押すと注意の説明を開く。
- * 「無効化」の札はここではなく、アプリ名の横（[AppName]）に出す。
  */
 @Composable
-private fun HandledChipAndReasons(app: AppSummary, reasons: List<ReviewReason>, modifier: Modifier, onExplain: () -> Unit) {
+private fun StateChipsAndReasons(app: AppSummary, reasons: List<ReviewReason>, modifier: Modifier, onExplain: () -> Unit) {
     val handled = app.reviewStatus == ReviewStatus.CAUTION_HANDLED
-    if (!handled) {
+    val disabled = !app.isEnabled
+    if (!handled && !disabled) {
         ReasonChips(reasons, modifier, onClick = onExplain)
         return
     }
@@ -691,7 +691,8 @@ private fun HandledChipAndReasons(app: AppSummary, reasons: List<ReviewReason>, 
         verticalArrangement = Arrangement.spacedBy(6.dp),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-        HandledChip()
+        if (disabled) DisabledChip()
+        if (handled) HandledChip()
         reasons.forEach { reason ->
             ReasonChip(
                 reason,
@@ -816,7 +817,7 @@ private fun AppRow(app: AppSummary, showStatus: Boolean, actions: TopActions) {
                         RowDetail(stringResource(app.kind.labelRes()))
                     }
                 }
-                HandledChipAndReasons(app, reasons, Modifier.padding(top = 6.dp), onExplain = { actions.onExplainReasons(app) })
+                StateChipsAndReasons(app, reasons, Modifier.padding(top = 6.dp), onExplain = { actions.onExplainReasons(app) })
                 // 管理者メモの1行目（札より下の一番下）
                 MemoLine(app.adminMemo, onDisabledRow = disabled, modifier = Modifier.padding(top = 6.dp))
             }

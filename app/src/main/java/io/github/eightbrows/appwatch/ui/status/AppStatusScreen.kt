@@ -751,7 +751,7 @@ private fun StatusRowText(entry: AppStatusEntry, statusForReader: Boolean, showU
     val statusLabel = stringResource(entry.status.labelRes())
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         if (statusForReader) Box(Modifier.clearAndSetSemantics { contentDescription = statusLabel })
-        // 名前 → 本アプリ → 無効化（トップ・アプリの詳細と同じく名前のすぐ右。入りきらなければ札だけ次の行）
+        // 名前と「本アプリ」（入りきらなければ「本アプリ」だけ次の行）。「無効化」の札は札の行の先頭
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -766,7 +766,6 @@ private fun StatusRowText(entry: AppStatusEntry, statusForReader: Boolean, showU
                 overflow = TextOverflow.Ellipsis,
             )
             if (entry.isSelf) SmallLabel(stringResource(R.string.app_self_label))
-            if (entry.isPresent && !entry.isEnabled) DisabledChip()
         }
         entry.versionName?.takeIf { it.isNotBlank() }?.let {
             Text(stringResource(R.string.format_version, it), style = MaterialTheme.typography.bodySmall, color = subColor)
@@ -860,17 +859,19 @@ private fun SourceLine(entry: AppStatusEntry, withSource: Boolean) {
  */
 @Composable
 private fun RowWarnings(entry: AppStatusEntry, reasons: List<ReviewReason>) {
+    val disabled = entry.isPresent && !entry.isEnabled
     val handled = entry.status == ReviewStatus.CAUTION_HANDLED
     val preRegisteredOnly = StatusFilter.isPreRegisteredOnly(entry)
-    if (reasons.isEmpty() && !handled && !preRegisteredOnly && !entry.quickRemoved) return
+    if (reasons.isEmpty() && !disabled && !handled && !preRegisteredOnly && !entry.quickRemoved) return
     FlowRow(
         modifier = Modifier.padding(top = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-        // 要注意（対応済み）（緑）・入れてすぐ消した（オレンジ）・事前登録だけ（青）の札。警告の札と同じ形。
-        // 「無効化」の札は名前の横に出す
+        // いちばん先頭に「無効化」（トップと同じ。折り返してもいつも1つ目）。次に要注意（対応済み）（緑）・
+        // 入れてすぐ消した（オレンジ）・事前登録だけ（青）の札。警告の札と同じ形
+        if (disabled) DisabledChip()
         if (handled) HandledChip()
         if (entry.quickRemoved) {
             LabelChip(

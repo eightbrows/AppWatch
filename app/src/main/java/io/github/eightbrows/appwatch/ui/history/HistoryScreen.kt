@@ -476,7 +476,7 @@ private fun CountButtons(result: HistoryResult, onToggle: (HistoryKind) -> Unit)
                 else -> when (kind) {
                     HistoryKind.ADDED, HistoryKind.UPDATED -> MaterialTheme.colorScheme.primary
                     HistoryKind.REMOVED, HistoryKind.DISABLED -> colors.safeCount
-                    HistoryKind.SIGNATURE -> colors.warningStrong
+                    HistoryKind.SIGNATURE -> colors.orangeCount
                 }
             }
             val shape = RoundedCornerShape(12.dp)

@@ -71,6 +71,11 @@ data class AppWatchColors(
      * ダークは暗い地の上で読めるように、同じ灰色の系統の明るい色にする。
      */
     val safeCount: Color,
+    /**
+     * 履歴と比較の件数ボタンの「署名」の数の色（オレンジ）。ライトは [warningStrong] と同じ。
+     * ダークは暗い地の上で読めるように、明るいオレンジ（警告の字の色と同じ）にする。
+     */
+    val orangeCount: Color,
     /** 一覧の管理者メモの1行（薄い黄色の地）。無効の行の中は地の色を合わせる。 */
     val memo: Color,
     val memoOnDisabled: Color,
@@ -116,6 +121,7 @@ internal val LightAppWatchColors = AppWatchColors(
     onSafeChip = Color(0xFFFFFFFF),
     safeMark = Color(0xFF7BD88A),
     safeCount = Color(0xFF4A4D52),
+    orangeCount = Color(0xFFB8480F),
     memo = Color(0xFFF6F3E6),
     memoOnDisabled = Color(0xFFEDEBE3),
     onMemo = Color(0xFF3A3F46),
@@ -154,6 +160,7 @@ internal val DarkAppWatchColors = AppWatchColors(
     onSafeChip = Color(0xFFFFFFFF),
     safeMark = Color(0xFFA5EFAE),
     safeCount = Color(0xFF9EA1A6),
+    orangeCount = Color(0xFFF2B37E),
     memo = Color(0xFF3A3624),
     memoOnDisabled = Color(0xFF46433B),
     onMemo = Color(0xFFECE6CF),
