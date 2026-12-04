@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -923,23 +925,28 @@ internal fun SmallLabel(text: String) {
 /**
  * 選択中に下部に出す「問題なし」「要注意（対応待ち）」「要注意（対応済み）」「未確認に戻す」。
  * 要注意の2つは「要注意」と「対応待ち／対応済み」の2行。
+ * 「対応済み」は「対応待ち」より薄い赤の塗りに白い字と白い「!」、周りを太い緑の枠（対応済みの印の緑の縁と同じ緑）で囲む。
+ * 枠はボタンの内側に描くので、ボタンの外側の大きさ・押せる範囲はほかの3つと同じ。
  */
 @Composable
 private fun BulkActions(onSelect: (ReviewStatus) -> Unit) {
     val colors = AppWatchTheme.colors
     Column {
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        // 4つのボタンは同じ高さ（いちばん高いものに合わせる。対応済みの枠の余白で1つだけ高くならないように）
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(MaterialTheme.colorScheme.background)
                 .navigationBarsPadding()
-                .padding(horizontal = 12.dp, vertical = 10.dp),
+                .padding(horizontal = 12.dp, vertical = 10.dp)
+                .height(IntrinsicSize.Min),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             val buttonModifier = Modifier
                 .weight(1f)
                 .heightIn(min = 64.dp)
+                .fillMaxHeight()
             Button(
                 onClick = { onSelect(ReviewStatus.OK) },
                 modifier = buttonModifier,
@@ -954,14 +961,15 @@ private fun BulkActions(onSelect: (ReviewStatus) -> Unit) {
                 colors = ButtonDefaults.buttonColors(containerColor = colors.danger, contentColor = colors.onDanger),
                 contentPadding = PaddingValues(horizontal = 4.dp),
             ) { BulkLabel(R.drawable.ic_mark_exclamation, R.string.status_group_caution, R.string.caution_pending_short) }
-            OutlinedButton(
+            Button(
                 onClick = { onSelect(ReviewStatus.CAUTION_HANDLED) },
                 modifier = buttonModifier,
                 shape = RoundedCornerShape(12.dp),
-                border = BorderStroke(2.dp, colors.danger),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.danger),
-                contentPadding = PaddingValues(horizontal = 2.dp),
-            ) { BulkLabel(null, R.string.status_group_caution, R.string.caution_handled_short) }
+                border = BorderStroke(HANDLED_BUTTON_BORDER, colors.handledRing),
+                colors = ButtonDefaults.buttonColors(containerColor = colors.handledButton, contentColor = colors.onDanger),
+                // 字・印が緑の枠に重ならないように、枠の太さの分だけ内側に余白を取る（外側の大きさは変わらない）
+                contentPadding = PaddingValues(horizontal = 2.dp + HANDLED_BUTTON_BORDER, vertical = HANDLED_BUTTON_BORDER),
+            ) { BulkLabel(R.drawable.ic_mark_exclamation, R.string.status_group_caution, R.string.caution_handled_short) }
             OutlinedButton(
                 onClick = { onSelect(ReviewStatus.UNCONFIRMED) },
                 modifier = buttonModifier,
@@ -974,24 +982,18 @@ private fun BulkActions(onSelect: (ReviewStatus) -> Unit) {
     }
 }
 
+/** まとめて変えるボタンの「要注意 対応済み」の緑の枠の太さ。 */
+private val HANDLED_BUTTON_BORDER = 3.dp
+
 /**
  * まとめて変えるボタンの字：上に印、下に名前（[detail] があれば2行目。狭いので名前は折り返してよい）。
- * [mark] は記号の絵（ic_mark_*）。null なら、要注意（対応済み）の印（白い丸に赤い「!」、緑の縁）を一覧と同じ形で小さく出す。
+ * [mark] は記号の絵（ic_mark_*）。
  */
 @Composable
-private fun BulkLabel(mark: Int?, label: Int, detail: Int? = null) {
+private fun BulkLabel(mark: Int, label: Int, detail: Int? = null) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        if (mark != null) {
-            // 記号はベクターの絵（確認状態の印と同じ形。色はボタンの字の色）
-            Icon(painterResource(mark), contentDescription = null, modifier = Modifier.padding(vertical = 1.dp).size(20.dp))
-        } else {
-            StatusMark(
-                status = ReviewStatus.CAUTION_HANDLED,
-                // 緑の縁は印の外側に 4.5dp はみ出して描くので、上下にその分の余白を取る
-                size = 15.dp,
-                modifier = Modifier.padding(vertical = 5.dp).clearAndSetSemantics {},
-            )
-        }
+        // 記号はベクターの絵（確認状態の印と同じ形。色はボタンの字の色）
+        Icon(painterResource(mark), contentDescription = null, modifier = Modifier.padding(vertical = 1.dp).size(20.dp))
         Text(
             text = stringResource(label),
             style = MaterialTheme.typography.labelMedium.copy(lineBreak = LineBreak.Heading),
