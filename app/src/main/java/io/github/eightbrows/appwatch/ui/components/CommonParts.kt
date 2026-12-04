@@ -234,8 +234,8 @@ private fun LetterIcon(name: String, packageName: String, modifier: Modifier, si
  * 確認状態の印（未確認：灰色の点線の丸に「?」／問題なし：緑の丸に「✓」／要注意（対応待ち）：赤の丸に「!」／
  * 要注意（対応済み）：薄い赤の丸に白い「!」、外側に細い緑の縁。まとめて変えるボタンの「要注意 対応済み」と同じ形）。
  * 記号は文字ではなくベクターの絵（ic_mark_*）で描き、丸の上下・左右の中心に置く（文字は行の高さの中で下にずれるため）。
- * 対応済みの印の外側の大きさは、印の大きさ + 両側 [HANDLED_OUTSET]（前の緑の輪と同じ）。はみ出す分は場所を取らない。
- * 緑の縁の太さは外側の半径の [HANDLED_BORDER_RATIO]（薄い赤の部分を広く取る）。並べる所では、印を丸く切り抜かないこと。
+ * 対応済みの印の外側の大きさ（緑の縁を含む）は、ほかの印と同じ印の大きさ（はみ出さない）。
+ * 緑の縁の太さは外側の半径の [HANDLED_BORDER_RATIO]（薄い赤の部分を広く取る）。
  */
 @Composable
 fun StatusMark(status: ReviewStatus, modifier: Modifier = Modifier, size: Dp = 28.dp) {
@@ -245,7 +245,7 @@ fun StatusMark(status: ReviewStatus, modifier: Modifier = Modifier, size: Dp = 2
         val border = colors.handledRing
         val inside = colors.handledButton
         // 外側の半径と、薄い赤の丸の半径（＝外側から緑の縁の太さを引いたもの）
-        val outer = size / 2 + HANDLED_OUTSET
+        val outer = size / 2
         val inner = outer * (1f - HANDLED_BORDER_RATIO)
         Box(
             modifier
@@ -268,9 +268,6 @@ fun StatusMark(status: ReviewStatus, modifier: Modifier = Modifier, size: Dp = 2
     }
     StatusCircle(status, modifier.clearAndSetSemantics { contentDescription = description }, size)
 }
-
-/** 要注意（対応済み）の印が、印の大きさより外にはみ出す幅（片側。前の緑の輪と同じ外側の大きさ）。 */
-private val HANDLED_OUTSET = 4.5.dp
 
 /** 要注意（対応済み）の緑の縁の太さ（外側の半径に対する割合。1割強。24dp の印で約 1.8dp）。 */
 private const val HANDLED_BORDER_RATIO = 0.11f
