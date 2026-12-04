@@ -232,34 +232,51 @@ private fun LetterIcon(name: String, packageName: String, modifier: Modifier, si
 
 /**
  * 確認状態の印（未確認：灰色の点線の丸に「?」／問題なし：緑の丸に「✓」／要注意（対応待ち）：赤の丸に「!」／
- * 要注意（対応済み）：赤の丸に「!」を、太い緑の輪（4.5dp）で囲む）。
+ * 要注意（対応済み）：白い丸に赤い「!」、外側に太い緑の縁）。
  * 記号は文字ではなくベクターの絵（ic_mark_*）で描き、丸の上下・左右の中心に置く（文字は行の高さの中で下にずれるため）。
- * 対応済みの輪は印の大きさの外側に描く（場所は取らない）。並べる所では、印を丸く切り抜かないこと。
+ * 対応済みの印の外側の大きさは、印の大きさ + 両側 [HANDLED_OUTSET]（前の緑の輪と同じ）。はみ出す分は場所を取らない。
+ * 緑の縁の太さは外側の半径の [HANDLED_BORDER_RATIO]。並べる所では、印を丸く切り抜かないこと。
  */
 @Composable
 fun StatusMark(status: ReviewStatus, modifier: Modifier = Modifier, size: Dp = 28.dp) {
     val colors = AppWatchTheme.colors
     val description = stringResource(status.labelRes())
     if (status == ReviewStatus.CAUTION_HANDLED) {
-        val ring = colors.handledRing
+        val border = colors.handledRing
+        val inside = colors.handledInside
+        // 外側の半径と、白い丸の半径（＝外側から緑の縁の太さを引いたもの）
+        val outer = size / 2 + HANDLED_OUTSET
+        val inner = outer * (1f - HANDLED_BORDER_RATIO)
         Box(
             modifier
                 .size(size)
                 .drawBehind {
-                    val radius = this.size.minDimension / 2f
-                    drawCircle(ring, radius + HANDLED_RING.toPx())
+                    drawCircle(border, outer.toPx())
+                    drawCircle(inside, inner.toPx())
                 }
                 .clearAndSetSemantics { contentDescription = description },
+            contentAlignment = Alignment.Center,
         ) {
-            StatusCircle(ReviewStatus.CAUTION, Modifier.matchParentSize(), size)
+            Icon(
+                painter = painterResource(R.drawable.ic_mark_exclamation),
+                contentDescription = null,
+                tint = colors.danger,
+                modifier = Modifier.size(inner * 2 * HANDLED_SYMBOL_RATIO),
+            )
         }
         return
     }
     StatusCircle(status, modifier.clearAndSetSemantics { contentDescription = description }, size)
 }
 
-/** 要注意（対応済み）の緑の輪の太さ（輪の外側の大きさは、白い縁があった時と同じ）。 */
-private val HANDLED_RING = 4.5.dp
+/** 要注意（対応済み）の印が、印の大きさより外にはみ出す幅（片側。前の緑の輪と同じ外側の大きさ）。 */
+private val HANDLED_OUTSET = 4.5.dp
+
+/** 要注意（対応済み）の緑の縁の太さ（外側の半径に対する割合。3割ほど）。 */
+private const val HANDLED_BORDER_RATIO = 0.3f
+
+/** 要注意（対応済み）の白い丸の大きさに対する、中の「!」の絵の大きさ（白い丸が小さいので、ほかの印より大きめ）。 */
+private const val HANDLED_SYMBOL_RATIO = 0.82f
 
 /** 確認状態の丸（[StatusMark] の本体。対応済みの小さなチェックは除く）。 */
 @Composable

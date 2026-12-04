@@ -976,7 +976,7 @@ private fun BulkActions(onSelect: (ReviewStatus) -> Unit) {
 
 /**
  * まとめて変えるボタンの字：上に印、下に名前（[detail] があれば2行目。狭いので名前は折り返してよい）。
- * [mark] は記号の絵（ic_mark_*）。null なら、要注意（対応済み）の印（緑の輪で囲んだ赤い丸の「!」）を一覧と同じ形で小さく出す。
+ * [mark] は記号の絵（ic_mark_*）。null なら、要注意（対応済み）の印（白い丸に赤い「!」、緑の縁）を一覧と同じ形で小さく出す。
  */
 @Composable
 private fun BulkLabel(mark: Int?, label: Int, detail: Int? = null) {
@@ -987,7 +987,7 @@ private fun BulkLabel(mark: Int?, label: Int, detail: Int? = null) {
         } else {
             StatusMark(
                 status = ReviewStatus.CAUTION_HANDLED,
-                // 緑の輪（4.5dp）は印の外側に描くので、上下に輪の分の余白を取る
+                // 緑の縁は印の外側に 4.5dp はみ出して描くので、上下にその分の余白を取る
                 size = 15.dp,
                 modifier = Modifier.padding(vertical = 5.dp).clearAndSetSemantics {},
             )

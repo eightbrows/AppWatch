@@ -55,8 +55,9 @@ data class AppWatchColors(
     /** 「対応済み」の札（緑系）。 */
     val okChip: Color,
     val onOkChip: Color,
-    /** 要注意（対応済み）の印の緑の輪。 */
+    /** 要注意（対応済み）の印の太い緑の縁と、中の白い丸（ダークでも白。中の「!」は [danger]）。 */
     val handledRing: Color,
+    val handledInside: Color,
     /** 無効のアプリの行・カードの地（一段濃い灰色）。 */
     val disabledRow: Color,
     /**
@@ -116,6 +117,7 @@ internal val LightAppWatchColors = AppWatchColors(
     okChip = Color(0xFFDDEFD9),
     onOkChip = Color(0xFF1E5A22),
     handledRing = Color(0xFF2E9E3C),
+    handledInside = Color(0xFFFFFFFF),
     disabledRow = Color(0xFFDEDCD5),
     safeChip = Color(0xFF4A4D52),
     onSafeChip = Color(0xFFFFFFFF),
@@ -155,6 +157,7 @@ internal val DarkAppWatchColors = AppWatchColors(
     okChip = Color(0xFF1F4A24),
     onOkChip = Color(0xFFC8EBC4),
     handledRing = Color(0xFF4CBB5A),
+    handledInside = Color(0xFFFFFFFF),
     disabledRow = Color(0xFF3B3936),
     safeChip = Color(0xFF6B6E73),
     onSafeChip = Color(0xFFFFFFFF),

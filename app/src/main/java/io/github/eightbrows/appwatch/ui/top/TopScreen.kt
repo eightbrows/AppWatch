@@ -798,7 +798,7 @@ private fun AppRow(app: AppSummary, showStatus: Boolean, actions: TopActions) {
                         modifier = Modifier
                             .align(Alignment.BottomEnd)
                             .offset(x = 5.dp, y = 5.dp)
-                            // 切り抜かない（要注意（対応済み）の緑の輪は印の外側に描く）
+                            // 切り抜かない（要注意（対応済み）の緑の縁は印の外側にはみ出して描く）
                             .background(if (disabled) colors.disabledRow else MaterialTheme.colorScheme.surface, CircleShape),
                     )
                 }
