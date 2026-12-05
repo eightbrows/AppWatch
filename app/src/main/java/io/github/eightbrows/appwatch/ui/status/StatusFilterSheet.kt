@@ -170,11 +170,12 @@ internal fun StatusFilterSheet(
                     .padding(start = 12.dp, end = 12.dp, bottom = 8.dp),
             ) {
                 SectionLabel(R.string.filter_group_status)
-                // 未確認：要注意：問題なし＝30：40：30。要注意の下に、対応待ち・対応済みの内訳の枠
+                // 問題なし：要注意：未確認＝30：40：30（左が安全側。確認状態を選ぶボタンと同じ並び）。
+                // 要注意の下に、対応済み・対応待ちの内訳の枠（並びは FilterItem の順）
                 Row(Modifier.height(IntrinsicSize.Min)) {
-                    tree.Segment(FilterItem.STATUS_UNCONFIRMED, Modifier.weight(WEIGHT_STATUS_SIDE).fillMaxHeight(), SegmentShape.Start, first = true)
+                    tree.Segment(FilterItem.STATUS_OK, Modifier.weight(WEIGHT_STATUS_SIDE).fillMaxHeight(), SegmentShape.Start, first = true)
                     tree.Segment(FilterItem.STATUS_CAUTION, Modifier.weight(WEIGHT_STATUS_CAUTION).fillMaxHeight(), SegmentShape.Middle, first = false)
-                    tree.Segment(FilterItem.STATUS_OK, Modifier.weight(WEIGHT_STATUS_SIDE).fillMaxHeight(), SegmentShape.End, first = false)
+                    tree.Segment(FilterItem.STATUS_UNCONFIRMED, Modifier.weight(WEIGHT_STATUS_SIDE).fillMaxHeight(), SegmentShape.End, first = false)
                 }
                 Row {
                     Spacer(Modifier.weight(WEIGHT_STATUS_SIDE))

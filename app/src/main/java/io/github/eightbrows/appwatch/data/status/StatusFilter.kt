@@ -7,7 +7,7 @@ import io.github.eightbrows.appwatch.model.ReviewStatus
 
 // アプリの確認状態の画面の絞り込み。親子の関係があるツリーで、Android を使わない純粋な関数だけを置く。
 //
-//   確認状態：未確認／要注意（対応待ち／対応済み）／問題なし（すべてのアプリに効く。ツリーの外）
+//   確認状態：問題なし／要注意（対応済み／対応待ち）／未確認（すべてのアプリに効く。ツリーの外。左が安全側）
 //   導入済
 //     状態：有効／無効
 //     警告：なし／開発用の署名／署名が変わった／再インストール（1つのアプリに複数付くことがある）
@@ -38,15 +38,17 @@ enum class FilterGroup {
 }
 
 /**
- * 絞り込みの項目（ツリーの上からの順）。保存は名前で行うので、名前を変えるときは [StatusFilter.LEGACY_NAMES] に読み替えを足す。
+ * 絞り込みの項目（ツリーの上からの順。確認状態は、確認状態を選ぶボタンと同じく左が安全側）。
+ * 並びは画面と「絞り込み」の札の順に使う。保存は名前で行うので、並びを変えても前の版の保存は読める。
+ * 名前を変えるときは [StatusFilter.LEGACY_NAMES] に読み替えを足す。
  * 名前の DEVICE_PRESENT／DEVICE_ABSENT は、画面の「導入済／未導入」。
  */
 enum class FilterItem(val group: FilterGroup) {
-    STATUS_UNCONFIRMED(FilterGroup.STATUS),
-    STATUS_CAUTION(FilterGroup.STATUS),
     STATUS_OK(FilterGroup.STATUS),
-    CAUTION_PENDING(FilterGroup.CAUTION),
+    STATUS_CAUTION(FilterGroup.STATUS),
+    STATUS_UNCONFIRMED(FilterGroup.STATUS),
     CAUTION_HANDLED(FilterGroup.CAUTION),
+    CAUTION_PENDING(FilterGroup.CAUTION),
     DEVICE_PRESENT(FilterGroup.DEVICE),
     ENABLED(FilterGroup.STATE),
     DISABLED(FilterGroup.STATE),

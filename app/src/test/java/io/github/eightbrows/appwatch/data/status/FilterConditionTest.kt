@@ -88,9 +88,9 @@ class FilterConditionTest {
         // すべてオフ：確認状態の3つと、導入済・未導入。その下の条件は効かないので出さない
         assertEquals(
             listOf(
-                FilterCondition(EXCLUDE, FilterItem.STATUS_UNCONFIRMED),
-                FilterCondition(EXCLUDE, FilterItem.STATUS_CAUTION),
                 FilterCondition(EXCLUDE, FilterItem.STATUS_OK),
+                FilterCondition(EXCLUDE, FilterItem.STATUS_CAUTION),
+                FilterCondition(EXCLUDE, FilterItem.STATUS_UNCONFIRMED),
                 FilterCondition(EXCLUDE, FilterItem.DEVICE_PRESENT),
                 FilterCondition(EXCLUDE, FilterItem.DEVICE_ABSENT),
             ),
