@@ -12,7 +12,7 @@ import io.github.eightbrows.appwatch.model.AppWarning
 import io.github.eightbrows.appwatch.model.InstallSource
 import io.github.eightbrows.appwatch.model.ReviewStatus
 
-// データベースの表（仕様書『ファイルとデータの決まり』）。すべての表に「データの番号」（dataset_id）を持たせ、
+// データベースの表。表を変える時は版を上げ、データを残したまま移行する。すべての表に「データの番号」（dataset_id）を持たせ、
 // この端末のデータと取り込んだデータを1つのデータベースに並べて持つ。
 // 時刻はエポックミリ秒。列挙型は名前の文字列で保存する。
 

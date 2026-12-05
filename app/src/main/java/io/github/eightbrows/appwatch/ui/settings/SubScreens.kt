@@ -45,7 +45,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import io.github.eightbrows.appwatch.ui.theme.AppWatchTheme
 
-// 設定メニューから開く画面（動作チェック、ライセンス、後のステップで作る画面の仮の画面）。
+// 設定メニューから開く画面（動作チェック、ライセンス）。
 
 /**
  * 設定メニューから開く画面の共通の形（上部の「戻る・題名・管理者用」と、スクロールする中身）。

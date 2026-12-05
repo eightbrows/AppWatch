@@ -8,7 +8,7 @@ import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
 
 /**
- * 英語（values）と日本語（values-ja）の文字列をそろえる確かめ（ステップ12）。
+ * 英語（values）と日本語（values-ja）の文字列をそろえる確かめ。
  * - 名前の一覧が同じ（片方にしかない文字列がない）
  * - 書式の引数（%1$s・%2$d など）の番号と種類が同じ（複数形はどの数の形でも同じ）
  * - 英語の見出しに、日本語用の改行の印「|」を入れていない

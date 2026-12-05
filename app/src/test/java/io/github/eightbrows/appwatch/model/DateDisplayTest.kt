@@ -11,7 +11,7 @@ import java.time.ZoneId
 import java.util.Locale
 import javax.xml.parsers.DocumentBuilderFactory
 
-/** 日付の曜日と「何日前」（ステップ18）。書式は strings.xml の本物を読んで確かめる。 */
+/** 日付の曜日と「何日前」。書式は strings.xml の本物を読んで確かめる。 */
 class DateDisplayTest {
 
     private val tokyo = ZoneId.of("Asia/Tokyo")

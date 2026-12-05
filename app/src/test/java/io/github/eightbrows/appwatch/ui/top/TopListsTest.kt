@@ -160,7 +160,7 @@ class TopListsTest {
 
     @Test
     fun all_isOrderedByStatusThenEnabledThenName() {
-        // 種類では並べない（ステップ29）。確認状態 → 有効が先・無効は組の一番下 → 名前
+        // 種類では並べない。確認状態 → 有効が先・無効は組の一番下 → 名前
         val lists = TopLists.from(
             listOf(
                 app("b_sys", kind = AppKind.SYSTEM),

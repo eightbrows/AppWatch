@@ -262,7 +262,7 @@ class TransferRepositoryInstrumentedTest {
         assertEquals(exported.content.events.map { it.copy(id = 0) }, db.transferDao().getEvents(id).map { it.copy(id = 0) })
     }
 
-    /** 仕様書『ファイルとデータの決まり』：書き出しには、取り込んだデータと言語の設定を入れない。 */
+    /** 書き出しには、この端末の記録だけを入れる。取り込んだデータと、端末ごとの設定である言語は入れない。 */
     @Test
     fun export_leavesOutImportedData_andLanguage() = runBlocking {
         val localRecords = records(db, "Emulator")

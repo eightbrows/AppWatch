@@ -22,7 +22,7 @@ import org.junit.runner.RunWith
  * 開く時に表の形が今の版と同じかを確かめる（違えば例外で落ちる）。その後、中身が残ることと、足した列の初期値を見る。
  *
  * 注：Room の移行のテスト用の部品（room-testing の MigrationTestHelper）は、アプリが使っている kotlinx-serialization の版
- * （1.7.3）と、その部品が必要とする版（1.8.1）が合わずに動かないため、使っていない（ステップ35のレポートで相談）。
+ * （1.7.3）と、その部品が必要とする版（1.8.1）が合わずに動かないため、使っていない。
  */
 @RunWith(AndroidJUnit4::class)
 class MigrationInstrumentedTest {

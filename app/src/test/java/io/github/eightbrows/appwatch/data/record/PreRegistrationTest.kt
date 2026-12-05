@@ -4,7 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-/** 事前登録の一覧に出す「登録した日」（ステップ19）。 */
+/** 事前登録の一覧に出す「登録した日」。 */
 class PreRegistrationTest {
 
     private fun event(type: ChangeType, at: Long, pkg: String = "jp.example.app", undo: Boolean = false) =

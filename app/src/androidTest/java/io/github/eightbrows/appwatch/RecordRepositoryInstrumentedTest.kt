@@ -276,7 +276,7 @@ class RecordRepositoryInstrumentedTest {
         assertEquals(listOf("com.bad.app"), TopLists.from(listOf(bad)).cards.map { it.packageName })
     }
 
-    // ---- アプリの確認状態・アプリの詳細の「元に戻す」（ステップ7） ----
+    // ---- アプリの確認状態・アプリの詳細の「元に戻す」 ----
 
     /** 要注意・管理者メモあり・再インストールの警告ありの qr と、警告のない a・b を用意する。 */
     private suspend fun prepareForUndo(repo: RecordRepository) {
@@ -436,7 +436,7 @@ class RecordRepositoryInstrumentedTest {
         assertEquals(ReviewStatus.UNCONFIRMED, entries.getValue("gone_plain").status)
     }
 
-    // ---- 注意アプリの事前登録（ステップ8） ----
+    // ---- 注意アプリの事前登録 ----
 
     @Test
     fun preRegister_thenUndo_removesRegistration_andRecordsUndo() = runBlocking {

@@ -98,7 +98,7 @@ object StatusFilter {
     /** オフの項目から、オンの項目を求める（保存はオフの方で行う。新しい項目が増えても初期値はオン）。 */
     fun enabledFrom(off: Set<FilterItem>): Set<FilterItem> = ALL - off
 
-    /** 前の版で保存した名前の読み替え（ステップ22の「登録：」の組）。 */
+    /** 前の版で保存した名前の読み替え（前の版の「登録：」の組）。 */
     val LEGACY_NAMES: Map<String, FilterItem> = mapOf(
         "REGISTERED" to FilterItem.ABSENT_PRE_REGISTERED,
         "NOT_REGISTERED" to FilterItem.ABSENT_REMOVED,

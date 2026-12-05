@@ -58,7 +58,7 @@ class AppWatchApplication : Application() {
         )
     }
 
-    /** 書き出し・取り込み・復元（仕様書『ファイルとデータの決まり』）。 */
+    /** 書き出し・取り込み・復元。 */
     val transferRepository: TransferRepository by lazy {
         TransferRepository(db = database, records = recordRepository, environment = deviceEnvironment)
     }

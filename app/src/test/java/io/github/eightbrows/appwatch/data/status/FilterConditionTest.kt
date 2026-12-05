@@ -6,7 +6,7 @@ import io.github.eightbrows.appwatch.data.status.FilterCondition.Type.ONLY
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** 初期値と違う条件の作り方と、「絞り込み」ボタンの数字（ステップ23。ステップ26で一覧の上の札はなくした）。 */
+/** 初期値と違う条件の作り方と、「絞り込み」ボタンの数字。 */
 class FilterConditionTest {
 
     private val all = StatusFilter.ALL

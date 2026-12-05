@@ -263,7 +263,7 @@ class ChangeDetectorTest {
 
     @Test
     fun signatureWarning_isForEveryKind() {
-        // 署名が変わった・再インストールの警告は、種類で区別しない（ステップ25）
+        // 署名が変わった・再インストールの警告は、種類で区別しない
         for (kind in listOf(AppKind.PREINSTALLED, AppKind.SYSTEM, AppKind.USER_INSTALLED)) {
             val first = ChangeDetector.baseline(listOf(installed("app", kind = kind)), t0)
             val result = ChangeDetector.diff(first, listOf(installed("app", kind = kind, signer = "bbbb")), emptyMap(), t1)

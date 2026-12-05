@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- 英語（基本の言語）。日本語は values-ja。本人は user、管理者は helper と呼ぶ（ステップ12の用語表）。 -->
+    <!-- 英語（基本の言語）。日本語は values-ja。本人は user、管理者は helper と呼ぶ。 -->
     <string name="app_name">AppWatch</string>
 
     <!-- 共通 -->

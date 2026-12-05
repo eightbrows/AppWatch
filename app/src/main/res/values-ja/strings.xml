@@ -254,7 +254,7 @@
     <string name="setup_widget_added">追加済み</string>
     <string name="setup_widget_unsupported">このホーム画面では、ボタンで追加できません。ホーム画面の何もないところを長押しし、「ウィジェット」から「アプリ見守当番」を選んで置いて下さい。</string>
 
-    <!-- 取り込んだデータ（閲覧専用の最初の画面。取り込みは後のステップ） -->
+    <!-- 取り込んだデータ（閲覧専用の最初の画面） -->
     <string name="imported_title">取り込んだデータ</string>
     <string name="imported_empty">まだ取り込んだデータはありません</string>
 

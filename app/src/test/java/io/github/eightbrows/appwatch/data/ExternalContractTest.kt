@@ -13,7 +13,7 @@ import org.junit.Test
 import java.time.LocalDateTime
 
 /**
- * 仕様書『ファイルとデータの決まり』のうち、名前と版。データベースと書き出しファイルに名前で書くので、
+ * データベースと書き出しファイルに書く名前と、書き出しファイルの形式の版。どちらにも名前で書くので、
  * 名前を変えると、前の版のデータ・ほかの端末のファイルが読めなくなる。
  */
 class ExternalContractTest {

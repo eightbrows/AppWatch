@@ -65,7 +65,7 @@ data class TrackedApp(
 }
 
 /**
- * 変化の種類（仕様書『ファイルとデータの決まり』。記録とファイルに名前で書く）。確認状態・管理者メモの変更と事前登録も「元に戻す」のために変化として記録する。
+ * 変化の種類。データベースと書き出しファイルに名前で書くので、今ある名前は変えない。確認状態・管理者メモの変更と事前登録も「元に戻す」のために変化として記録する。
  */
 enum class ChangeType {
     ADDED, REMOVED, UPDATED, ENABLED, DISABLED, SIGNATURE_CHANGED, RESET, STATUS_CHANGED, MEMO_CHANGED,

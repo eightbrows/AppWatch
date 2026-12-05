@@ -140,7 +140,7 @@ data class DatasetCount(
     @ColumnInfo(name = "count") val count: Int,
 )
 
-/** 書き出し・取り込み・復元（仕様書『ファイルとデータの決まり』）で、1つのデータの中身をまとめて読み書きする。 */
+/** 書き出し・取り込み・復元で、1つのデータの中身をまとめて読み書きする。 */
 @Dao
 interface TransferDao {
     @Query("SELECT * FROM dataset WHERE id = :id")

@@ -10,7 +10,7 @@ import io.github.eightbrows.appwatch.model.CautionRule
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
-// 書き出しファイル（.appwatch、仕様書『ファイルとデータの決まり』）の中身の形。Android を使わない。
+// 書き出しファイル（.appwatch）の中身の形。Android を使わない。
 
 /** 書き出した端末の情報。[id] は端末の識別番号（書き出した端末の「この端末のデータ」の番号）。 */
 data class DeviceInfo(
@@ -81,7 +81,7 @@ data class AppWatchFile(
          * このアプリが書き出す形式の版。形式を変えたら1つ増やし、古い版の変換を FileMigrations に足す。
          * - 1：最初の正式版（20261116-R04）
          * - 2：入れてすぐ消したアプリ（app_current の quick_removed・removed_from、app_event の occurred_from と種類 QUICK_REMOVED）
-         * 版 1 のアプリは版 2 のファイルを読めない（見守る側と見守られる側のアプリの版をそろえる。仕様書『ファイルとデータの決まり』）。
+         * 版 1 のアプリは版 2 のファイルを読めない（見守る側と見守られる側のアプリの版をそろえる）。
          */
         const val CURRENT_VERSION = 2
 
@@ -114,7 +114,7 @@ sealed interface ReadResult {
 }
 
 /**
- * 古い版のファイルを、今の版の形に直す（仕様書『ファイルとデータの決まり』：古い版のファイルは今の版に変換して読む）。
+ * 古い版のファイルを、今の版の形に直す（前の版のアプリで書き出したファイルも取り込めるように）。
  * 版を増やしたら、ここに「版 n → n+1」の変換を足していく。新しい版のファイルは、そのまま（読めた所だけ）使う。
  */
 object FileMigrations {
