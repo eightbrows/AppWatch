@@ -12,4 +12,5 @@
     <string name="debug_chips_memo">一覧の管理者メモ</string>
     <string name="debug_chips_history">履歴と比較（変化の種類）</string>
     <string name="debug_chips_marks">確認状態の印</string>
+    <string name="debug_chips_marks_on_fill">塗ったボタンの上の確認状態の印</string>
 </resources>

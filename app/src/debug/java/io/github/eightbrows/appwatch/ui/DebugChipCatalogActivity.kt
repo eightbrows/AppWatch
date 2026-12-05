@@ -7,12 +7,14 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -41,6 +43,7 @@ import io.github.eightbrows.appwatch.ui.history.ReinstallBadge
 import io.github.eightbrows.appwatch.ui.history.TypeBadge
 import io.github.eightbrows.appwatch.ui.history.TypeLabel
 import io.github.eightbrows.appwatch.ui.settings.CautionCountBadge
+import io.github.eightbrows.appwatch.ui.status.STATUS_BUTTON_ORDER
 import io.github.eightbrows.appwatch.ui.status.SmallLabel
 import io.github.eightbrows.appwatch.ui.theme.AppWatchTheme
 import io.github.eightbrows.appwatch.ui.top.NameLabel
@@ -124,7 +127,24 @@ private fun ChipCatalog() {
             DEVICE_CHANGES.forEach { TypeBadge(it) }
         }
         Group(R.string.debug_chips_marks) {
-            ReviewStatus.entries.forEach { StatusMark(it, size = 24.dp) }
+            STATUS_BUTTON_ORDER.forEach { StatusMark(it, size = 24.dp) }
+        }
+        Group(R.string.debug_chips_marks_on_fill) {
+            STATUS_BUTTON_ORDER.forEach { status ->
+                val fill = when (status) {
+                    ReviewStatus.OK -> colors.ok
+                    ReviewStatus.CAUTION_HANDLED -> colors.handledButton
+                    ReviewStatus.CAUTION -> colors.danger
+                    ReviewStatus.UNCONFIRMED -> colors.unconfirmedFill
+                }
+                Box(
+                    Modifier
+                        .size(40.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(fill),
+                    contentAlignment = Alignment.Center,
+                ) { StatusMark(status, size = 24.dp, onFill = true) }
+            }
         }
     }
 }

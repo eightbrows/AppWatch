@@ -6,10 +6,12 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -485,19 +487,27 @@ private fun datedWarningText(warning: AppWarning, entry: AppStatusEntry, events:
 }
 
 /**
- * 確認の状態の4つのボタン（問題なし／未確認／要注意 対応待ち／要注意 対応済み）。1列に4つ並べ、要注意の2つは2行。
+ * 確認の状態の4つのボタン。左が安全側・右が要確認側（問題なし／要注意 対応済み／要注意 対応待ち／未確認）。
+ * 1列に4つ並べ、要注意の2つは2行。上にその状態の小さな印（一覧と同じ）を付ける。
+ * 選ばれたボタンは枠なしで、その状態の色で塗り、字を太くする（印は塗ったボタンの上の形）。
+ * 選ばれていないボタンは白地に細い灰色の枠。色の付いた太い枠は使わない（どこでも「選ばれている」を枠で示さない）。
  * 読み上げは略さない名前（「要注意（対応待ち）」など）。
  */
 @Composable
 private fun StatusButtons(selected: ReviewStatus, onSelect: (ReviewStatus) -> Unit) {
     val colors = AppWatchTheme.colors
-    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        listOf(ReviewStatus.OK, ReviewStatus.UNCONFIRMED, ReviewStatus.CAUTION, ReviewStatus.CAUTION_HANDLED).forEach { status ->
+    Row(
+        modifier = Modifier.height(IntrinsicSize.Min),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        STATUS_BUTTON_ORDER.forEach { status ->
             val isSelected = status == selected
-            val (accent, container) = when (status) {
-                ReviewStatus.OK -> colors.ok to MaterialTheme.colorScheme.surface
-                ReviewStatus.UNCONFIRMED -> MaterialTheme.colorScheme.onSurface to MaterialTheme.colorScheme.surfaceContainerHighest
-                ReviewStatus.CAUTION, ReviewStatus.CAUTION_HANDLED -> colors.danger to colors.dangerContainer
+            // 選ばれた時の地と字の色
+            val (fill, onFill) = when (status) {
+                ReviewStatus.OK -> colors.ok to colors.onOk
+                ReviewStatus.CAUTION_HANDLED -> colors.handledButton to colors.onDanger
+                ReviewStatus.CAUTION -> colors.danger to colors.onDanger
+                ReviewStatus.UNCONFIRMED -> colors.unconfirmedFill to colors.onUnconfirmedFill
             }
             val fullName = stringResource(status.labelRes())
             val detail = when (status) {
@@ -509,24 +519,27 @@ private fun StatusButtons(selected: ReviewStatus, onSelect: (ReviewStatus) -> Un
                 onClick = { onSelect(status) },
                 modifier = Modifier
                     .weight(1f)
-                    .heightIn(min = 52.dp)
+                    .heightIn(min = 64.dp)
+                    .fillMaxHeight()
                     .semantics {
                         role = Role.RadioButton
                         this.selected = isSelected
                     },
                 shape = RoundedCornerShape(12.dp),
-                color = if (isSelected) container else MaterialTheme.colorScheme.surface,
-                border = if (isSelected) BorderStroke(2.dp, accent) else BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                color = if (isSelected) fill else MaterialTheme.colorScheme.surface,
+                border = if (isSelected) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
             ) {
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                     modifier = Modifier
-                        .padding(horizontal = 2.dp, vertical = 4.dp)
+                        .padding(horizontal = 2.dp, vertical = 6.dp)
                         // 押せる部分（Surface）に、略さない名前を読ませる
                         .clearAndSetSemantics { contentDescription = fullName },
                 ) {
-                    val textColor = if (isSelected) accent else MaterialTheme.colorScheme.onSurface
+                    StatusMark(status = status, size = 18.dp, onFill = isSelected, decorative = true)
+                    Spacer(Modifier.height(3.dp))
+                    val textColor = if (isSelected) onFill else MaterialTheme.colorScheme.onSurface
                     Text(
                         text = stringResource(if (detail != null) R.string.status_group_caution else status.labelRes()),
                         style = MaterialTheme.typography.bodyMedium.copy(lineBreak = LineBreak.Heading),
@@ -548,6 +561,9 @@ private fun StatusButtons(selected: ReviewStatus, onSelect: (ReviewStatus) -> Un
         }
     }
 }
+
+/** 確認の状態のボタンの並び（左が安全側、右が要確認側）。まとめて変えるボタンと同じ並び。 */
+internal val STATUS_BUTTON_ORDER = listOf(ReviewStatus.OK, ReviewStatus.CAUTION_HANDLED, ReviewStatus.CAUTION, ReviewStatus.UNCONFIRMED)
 
 /** これまでの経緯（古い順）。 */
 @Composable

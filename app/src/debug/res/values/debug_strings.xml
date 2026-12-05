@@ -13,4 +13,5 @@
     <string name="debug_chips_memo">Memo line in lists</string>
     <string name="debug_chips_history">History (change types)</string>
     <string name="debug_chips_marks">Status marks</string>
+    <string name="debug_chips_marks_on_fill">Status marks on filled buttons</string>
 </resources>

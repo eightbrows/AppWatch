@@ -26,11 +26,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
@@ -232,59 +232,45 @@ private fun LetterIcon(name: String, packageName: String, modifier: Modifier, si
 
 /**
  * 確認状態の印（未確認：灰色の点線の丸に「?」／問題なし：緑の丸に「✓」／要注意（対応待ち）：赤の丸に「!」／
- * 要注意（対応済み）：薄い赤の丸に白い「!」、外側に細い緑の縁。まとめて変えるボタンの「要注意 対応済み」と同じ形）。
- * 記号は文字ではなくベクターの絵（ic_mark_*）で描き、丸の上下・左右の中心に置く（文字は行の高さの中で下にずれるため）。
- * 対応済みの印の外側の大きさ（緑の縁を含む）は、ほかの印と同じ印の大きさ（はみ出さない）。
- * 緑の縁の太さは外側の半径の [HANDLED_BORDER_RATIO]（薄い赤の部分を広く取る）。
+ * 要注意（対応済み）：薄い赤の角丸の四角に白い「✓」）。対応済みだけ四角なので、色だけでなく形でも見分けられる。
+ * 記号は文字ではなくベクターの絵（ic_mark_*）で描き、印の上下・左右の中心に置く（文字は行の高さの中で下にずれるため）。
+ * 四角の一辺は丸の直径と同じ（外側の大きさはどの印も [size]）。
+ * [onFill] は、その状態の色で塗ったボタンの上に置く形（地と記号の色を入れ替える。未確認は白い点線と「?」）。
+ * [decorative] は、ボタンの名前と同じことを読ませないように、読み上げから外す。
  */
 @Composable
-fun StatusMark(status: ReviewStatus, modifier: Modifier = Modifier, size: Dp = 28.dp) {
+fun StatusMark(
+    status: ReviewStatus,
+    modifier: Modifier = Modifier,
+    size: Dp = 28.dp,
+    onFill: Boolean = false,
+    decorative: Boolean = false,
+) {
     val colors = AppWatchTheme.colors
     val description = stringResource(status.labelRes())
-    if (status == ReviewStatus.CAUTION_HANDLED) {
-        val border = colors.handledRing
-        val inside = colors.handledButton
-        // 外側の半径と、薄い赤の丸の半径（＝外側から緑の縁の太さを引いたもの）
-        val outer = size / 2
-        val inner = outer * (1f - HANDLED_BORDER_RATIO)
-        Box(
-            modifier
-                .size(size)
-                .drawBehind {
-                    drawCircle(border, outer.toPx())
-                    drawCircle(inside, inner.toPx())
-                }
-                .clearAndSetSemantics { contentDescription = description },
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_mark_exclamation),
-                contentDescription = null,
-                tint = colors.onDanger,
-                modifier = Modifier.size(inner * 2 * MARK_SYMBOL_RATIO),
-            )
-        }
-        return
+    val semantics = if (decorative) {
+        Modifier.clearAndSetSemantics { }
+    } else {
+        Modifier.clearAndSetSemantics { contentDescription = description }
     }
-    StatusCircle(status, modifier.clearAndSetSemantics { contentDescription = description }, size)
-}
-
-/** 要注意（対応済み）の緑の縁の太さ（外側の半径に対する割合。1割強。24dp の印で約 1.8dp）。 */
-private const val HANDLED_BORDER_RATIO = 0.11f
-
-/** 確認状態の丸（[StatusMark] の本体。対応済みの小さなチェックは除く）。 */
-@Composable
-private fun StatusCircle(status: ReviewStatus, modifier: Modifier, size: Dp) {
-    val colors = AppWatchTheme.colors
+    // 地・記号の色と記号の絵
     val (background, foreground, mark) = when (status) {
-        ReviewStatus.UNCONFIRMED -> Triple(Color.Transparent, colors.unconfirmed, R.drawable.ic_mark_question)
-        ReviewStatus.OK -> Triple(colors.ok, colors.onOk, R.drawable.ic_mark_check)
-        ReviewStatus.CAUTION, ReviewStatus.CAUTION_HANDLED -> Triple(colors.danger, colors.onDanger, R.drawable.ic_mark_exclamation)
+        ReviewStatus.UNCONFIRMED ->
+            Triple(Color.Transparent, if (onFill) colors.onUnconfirmedFill else colors.unconfirmed, R.drawable.ic_mark_question)
+        ReviewStatus.OK ->
+            if (onFill) Triple(colors.onOk, colors.ok, R.drawable.ic_mark_check) else Triple(colors.ok, colors.onOk, R.drawable.ic_mark_check)
+        ReviewStatus.CAUTION ->
+            if (onFill) Triple(colors.onDanger, colors.danger, R.drawable.ic_mark_exclamation)
+            else Triple(colors.danger, colors.onDanger, R.drawable.ic_mark_exclamation)
+        ReviewStatus.CAUTION_HANDLED ->
+            if (onFill) Triple(colors.onDanger, colors.handledButton, R.drawable.ic_mark_check)
+            else Triple(colors.handledButton, colors.onDanger, R.drawable.ic_mark_check)
     }
     Box(
         modifier = modifier
+            .then(semantics)
             .size(size)
-            .clip(CircleShape)
+            .clip(statusMarkShape(status, size))
             .background(background),
         contentAlignment = Alignment.Center,
     ) {
@@ -292,7 +278,7 @@ private fun StatusCircle(status: ReviewStatus, modifier: Modifier, size: Dp) {
             Canvas(Modifier.matchParentSize()) {
                 val strokeWidth = 1.5.dp.toPx()
                 drawCircle(
-                    color = colors.unconfirmed,
+                    color = foreground,
                     radius = (this.size.minDimension - strokeWidth) / 2f,
                     style = Stroke(
                         width = strokeWidth,
@@ -309,6 +295,16 @@ private fun StatusCircle(status: ReviewStatus, modifier: Modifier, size: Dp) {
         )
     }
 }
+
+/**
+ * 確認状態の印の形（対応済みは角丸の四角、ほかは丸）。[outset] は、印の周りに縁を付ける時の縁の太さ
+ * （縁の外側の角の丸みを、縁の太さの分だけ大きくする）。
+ */
+fun statusMarkShape(status: ReviewStatus, size: Dp, outset: Dp = 0.dp): Shape =
+    if (status == ReviewStatus.CAUTION_HANDLED) RoundedCornerShape(size * HANDLED_CORNER_RATIO + outset) else CircleShape
+
+/** 対応済みの印の角の丸み（一辺に対する割合。一辺 18 に対して 5）。 */
+private const val HANDLED_CORNER_RATIO = 5f / 18f
 
 /** 丸の大きさに対する、中の記号の絵の大きさ。 */
 internal const val MARK_SYMBOL_RATIO = 0.72f

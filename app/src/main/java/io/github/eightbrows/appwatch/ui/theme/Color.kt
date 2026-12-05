@@ -56,11 +56,13 @@ data class AppWatchColors(
     val okChip: Color,
     val onOkChip: Color,
     /**
-     * 要注意（対応済み）の緑の縁（確認状態の印の縁と、まとめて変えるボタンの枠）と、
-     * 薄い赤の地（「対応待ち」の [danger] より薄い赤。印の丸とボタンの地。字・記号は白）。
+     * 要注意（対応済み）の薄い赤（「対応待ち」の [danger] より薄い赤）。印の角丸の四角と、
+     * 対応済みのボタン（まとめて変えるボタン・アプリの詳細で選ばれた時）の地。字・記号は白。
      */
-    val handledRing: Color,
     val handledButton: Color,
+    /** アプリの詳細の確認の状態で「未確認」が選ばれた時のボタンの地（灰色）。字・記号は白（4.5:1 以上）。 */
+    val unconfirmedFill: Color,
+    val onUnconfirmedFill: Color,
     /** 無効のアプリの行・カードの地（一段濃い灰色）。 */
     val disabledRow: Color,
     /**
@@ -119,8 +121,9 @@ internal val LightAppWatchColors = AppWatchColors(
     onDangerChip = Color(0xFF8C1D18),
     okChip = Color(0xFFDDEFD9),
     onOkChip = Color(0xFF1E5A22),
-    handledRing = Color(0xFF2E9E3C),
     handledButton = Color(0xFFD9675E),
+    unconfirmedFill = Color(0xFF6B6862),
+    onUnconfirmedFill = Color(0xFFFFFFFF),
     disabledRow = Color(0xFFDEDCD5),
     safeChip = Color(0xFF4A4D52),
     onSafeChip = Color(0xFFFFFFFF),
@@ -159,8 +162,9 @@ internal val DarkAppWatchColors = AppWatchColors(
     onDangerChip = Color(0xFFFFDAD5),
     okChip = Color(0xFF1F4A24),
     onOkChip = Color(0xFFC8EBC4),
-    handledRing = Color(0xFF4CBB5A),
     handledButton = Color(0xFFD46861),
+    unconfirmedFill = Color(0xFF77736E),
+    onUnconfirmedFill = Color(0xFFFFFFFF),
     disabledRow = Color(0xFF3B3936),
     safeChip = Color(0xFF6B6E73),
     onSafeChip = Color(0xFFFFFFFF),

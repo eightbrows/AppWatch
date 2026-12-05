@@ -84,6 +84,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.ui.semantics.stateDescription
 import io.github.eightbrows.appwatch.model.ReviewReason
 import io.github.eightbrows.appwatch.ui.components.StatusMark
+import io.github.eightbrows.appwatch.ui.components.statusMarkShape
 import io.github.eightbrows.appwatch.ui.components.formatDateTime
 import io.github.eightbrows.appwatch.ui.components.labelRes
 import io.github.eightbrows.appwatch.ui.components.groupLabelRes
@@ -798,8 +799,11 @@ private fun AppRow(app: AppSummary, showStatus: Boolean, actions: TopActions) {
                         modifier = Modifier
                             .align(Alignment.BottomEnd)
                             .offset(x = 5.dp, y = 5.dp)
-                            // 切り抜かない（印の丸は印の中に描くので、切り抜きは要らない）
-                            .background(if (disabled) colors.disabledRow else MaterialTheme.colorScheme.surface, CircleShape),
+                            // 切り抜かない（印の形は印の中に描くので、切り抜きは要らない）
+                            .background(
+                                if (disabled) colors.disabledRow else MaterialTheme.colorScheme.surface,
+                                statusMarkShape(app.reviewStatus, 20.dp),
+                            ),
                     )
                 }
             }

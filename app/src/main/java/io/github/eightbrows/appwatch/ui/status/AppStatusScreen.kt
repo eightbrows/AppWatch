@@ -74,6 +74,7 @@ import io.github.eightbrows.appwatch.ui.components.AdminTopBar
 import io.github.eightbrows.appwatch.ui.components.DataSwitcher
 import io.github.eightbrows.appwatch.ui.components.ViewingFooter
 import io.github.eightbrows.appwatch.ui.components.StatusMark
+import io.github.eightbrows.appwatch.ui.components.statusMarkShape
 import io.github.eightbrows.appwatch.ui.components.AppIconWithMark
 import io.github.eightbrows.appwatch.ui.components.ROW_MARK_SIZE
 import io.github.eightbrows.appwatch.ui.components.AppSearchField
@@ -811,6 +812,7 @@ private fun RowIcon(entry: AppStatusEntry, loadIcon: Boolean, rowColor: Color, m
         dimmed = !entry.isEnabled,
         ringColor = rowColor,
         modifier = modifier,
+        markShape = { size, outset -> statusMarkShape(entry.status, size, outset) },
     ) {
         StatusMark(status = entry.status, size = ROW_MARK_SIZE)
     }
@@ -923,17 +925,17 @@ internal fun SmallLabel(text: String) {
 }
 
 /**
- * 選択中に下部に出す「問題なし」「要注意（対応待ち）」「要注意（対応済み）」「未確認に戻す」。
- * 要注意の2つは「要注意」と「対応待ち／対応済み」の2行。
- * 「対応済み」は「対応待ち」より薄い赤の塗りに白い字と白い「!」、周りを太い緑の枠（対応済みの印の緑の縁と同じ緑）で囲む。
- * 枠はボタンの内側に描くので、ボタンの外側の大きさ・押せる範囲はほかの3つと同じ。
+ * 選択中に下部に出す「問題なし」「要注意（対応済み）」「要注意（対応待ち）」「未確認に戻す」。
+ * 左が安全側・右が要確認側（アプリの詳細の確認の状態と同じ並び）。要注意の2つは「要注意」と「対応済み／対応待ち」の2行。
+ * 「未確認に戻す」以外は、その状態の色で塗り、上の印は塗ったボタンの上の形。「対応済み」は「対応待ち」より薄い赤。
+ * 色の付いた太い枠は使わない（枠は「選ばれている」ように見えるため）。
  */
 @Composable
 private fun BulkActions(onSelect: (ReviewStatus) -> Unit) {
     val colors = AppWatchTheme.colors
     Column {
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        // 4つのボタンは同じ高さ（いちばん高いものに合わせる。対応済みの枠の余白で1つだけ高くならないように）
+        // 4つのボタンは同じ高さ（いちばん高いものに合わせる）
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -953,23 +955,21 @@ private fun BulkActions(onSelect: (ReviewStatus) -> Unit) {
                 shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = colors.ok, contentColor = colors.onOk),
                 contentPadding = PaddingValues(horizontal = 4.dp),
-            ) { BulkLabel(R.drawable.ic_mark_check, R.string.status_ok) }
+            ) { BulkLabel(ReviewStatus.OK, R.string.status_ok) }
+            Button(
+                onClick = { onSelect(ReviewStatus.CAUTION_HANDLED) },
+                modifier = buttonModifier,
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = colors.handledButton, contentColor = colors.onDanger),
+                contentPadding = PaddingValues(horizontal = 4.dp),
+            ) { BulkLabel(ReviewStatus.CAUTION_HANDLED, R.string.status_group_caution, R.string.caution_handled_short) }
             Button(
                 onClick = { onSelect(ReviewStatus.CAUTION) },
                 modifier = buttonModifier,
                 shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = colors.danger, contentColor = colors.onDanger),
                 contentPadding = PaddingValues(horizontal = 4.dp),
-            ) { BulkLabel(R.drawable.ic_mark_exclamation, R.string.status_group_caution, R.string.caution_pending_short) }
-            Button(
-                onClick = { onSelect(ReviewStatus.CAUTION_HANDLED) },
-                modifier = buttonModifier,
-                shape = RoundedCornerShape(12.dp),
-                border = BorderStroke(HANDLED_BUTTON_BORDER, colors.handledRing),
-                colors = ButtonDefaults.buttonColors(containerColor = colors.handledButton, contentColor = colors.onDanger),
-                // 字・印が緑の枠に重ならないように、枠の太さの分だけ内側に余白を取る（外側の大きさは変わらない）
-                contentPadding = PaddingValues(horizontal = 2.dp + HANDLED_BUTTON_BORDER, vertical = HANDLED_BUTTON_BORDER),
-            ) { BulkLabel(R.drawable.ic_mark_exclamation, R.string.status_group_caution, R.string.caution_handled_short) }
+            ) { BulkLabel(ReviewStatus.CAUTION, R.string.status_group_caution, R.string.caution_pending_short) }
             OutlinedButton(
                 onClick = { onSelect(ReviewStatus.UNCONFIRMED) },
                 modifier = buttonModifier,
@@ -977,23 +977,19 @@ private fun BulkActions(onSelect: (ReviewStatus) -> Unit) {
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
                 contentPadding = PaddingValues(horizontal = 4.dp),
-            ) { BulkLabel(R.drawable.ic_mark_question, R.string.status_action_unconfirmed) }
+            ) { BulkLabel(ReviewStatus.UNCONFIRMED, R.string.status_action_unconfirmed, onFill = false) }
         }
     }
 }
 
-/** まとめて変えるボタンの「要注意 対応済み」の緑の枠の太さ。 */
-private val HANDLED_BUTTON_BORDER = 3.dp
-
 /**
- * まとめて変えるボタンの字：上に印、下に名前（[detail] があれば2行目。狭いので名前は折り返してよい）。
- * [mark] は記号の絵（ic_mark_*）。
+ * まとめて変えるボタンの字：上に確認状態の印、下に名前（[detail] があれば2行目。狭いので名前は折り返してよい）。
+ * 印は、塗ったボタンでは塗ったボタンの上の形（[onFill]）。「未確認に戻す」は塗らないので、一覧と同じ灰色の点線の丸。
  */
 @Composable
-private fun BulkLabel(mark: Int, label: Int, detail: Int? = null) {
+private fun BulkLabel(status: ReviewStatus, label: Int, detail: Int? = null, onFill: Boolean = true) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        // 記号はベクターの絵（確認状態の印と同じ形。色はボタンの字の色）
-        Icon(painterResource(mark), contentDescription = null, modifier = Modifier.padding(vertical = 1.dp).size(20.dp))
+        StatusMark(status = status, size = 20.dp, onFill = onFill, decorative = true, modifier = Modifier.padding(vertical = 1.dp))
         Text(
             text = stringResource(label),
             style = MaterialTheme.typography.labelMedium.copy(lineBreak = LineBreak.Heading),
