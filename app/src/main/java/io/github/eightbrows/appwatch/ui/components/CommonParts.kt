@@ -26,10 +26,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -44,7 +48,9 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.eightbrows.appwatch.R
@@ -234,7 +240,7 @@ private fun LetterIcon(name: String, packageName: String, modifier: Modifier, si
  * 確認状態の印（未確認：灰色の点線の丸に「?」／問題なし：緑の丸に「✓」／要注意（対応待ち）：赤の丸に「!」／
  * 要注意（対応済み）：薄い赤の角丸の四角に白い「✓」）。対応済みだけ四角なので、色だけでなく形でも見分けられる。
  * 記号は文字ではなくベクターの絵（ic_mark_*）で描き、印の上下・左右の中心に置く（文字は行の高さの中で下にずれるため）。
- * 四角の一辺は丸の直径と同じ（外側の大きさはどの印も [size]）。
+ * 四角の一辺は丸の直径の [HANDLED_SIDE_RATIO]（四角は丸より大きく見えるため）。場所の取り方はどの印も [size] で、四角は中央に置く。
  * [onFill] は、その状態の色で塗ったボタンの上に置く形（地と記号の色を入れ替える。未確認は白い点線と「?」）。
  * [decorative] は、ボタンの名前と同じことを読ませないように、読み上げから外す。
  */
@@ -291,17 +297,45 @@ fun StatusMark(
             painter = painterResource(mark),
             contentDescription = null,
             tint = foreground,
-            modifier = Modifier.size(size * MARK_SYMBOL_RATIO),
+            // 対応済みの✓は、四角の一辺に対して同じ割合にする
+            modifier = Modifier.size(markSide(status, size) * MARK_SYMBOL_RATIO),
         )
     }
 }
 
+/** 印の地の形の一辺（対応済みの四角は [HANDLED_SIDE_RATIO] 倍、ほかの丸は [size] のまま）。 */
+private fun markSide(status: ReviewStatus, size: Dp): Dp =
+    if (status == ReviewStatus.CAUTION_HANDLED) size * HANDLED_SIDE_RATIO else size
+
 /**
- * 確認状態の印の形（対応済みは角丸の四角、ほかは丸）。[outset] は、印の周りに縁を付ける時の縁の太さ
- * （縁の外側の角の丸みを、縁の太さの分だけ大きくする）。
+ * 確認状態の印の形（対応済みは角丸の四角、ほかは丸）。[size] は印の場所の大きさ。
+ * 対応済みの四角は、場所の中央に一辺 [size] × [HANDLED_SIDE_RATIO] で置く（場所の端との間は空ける）。
+ * [outset] は、印の周りに縁を付ける時の縁の太さ。縁の形を描く場所は [size] + 縁の太さ×2 で、
+ * 四角の縁は、四角の一辺と角の丸みを縁の太さの分だけ大きくする（四角との間の幅を、丸の縁と同じにする）。
  */
 fun statusMarkShape(status: ReviewStatus, size: Dp, outset: Dp = 0.dp): Shape =
-    if (status == ReviewStatus.CAUTION_HANDLED) RoundedCornerShape(size * HANDLED_CORNER_RATIO + outset) else CircleShape
+    if (status == ReviewStatus.CAUTION_HANDLED) {
+        val side = size * HANDLED_SIDE_RATIO
+        InsetRoundedShape(inset = (size - side) / 2, corner = side * HANDLED_CORNER_RATIO + outset)
+    } else {
+        CircleShape
+    }
+
+/** 場所の四方から [inset] だけ内側に置いた、角の丸み [corner] の四角。 */
+private class InsetRoundedShape(private val inset: Dp, private val corner: Dp) : Shape {
+    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
+        val i = with(density) { inset.toPx() }
+        val r = with(density) { corner.toPx() }
+        return Outline.Rounded(RoundRect(i, i, size.width - i, size.height - i, CornerRadius(r)))
+    }
+
+    override fun equals(other: Any?): Boolean = other is InsetRoundedShape && other.inset == inset && other.corner == corner
+
+    override fun hashCode(): Int = 31 * inset.hashCode() + corner.hashCode()
+}
+
+/** 対応済みの四角の一辺（丸の直径に対する割合）。 */
+private const val HANDLED_SIDE_RATIO = 0.9f
 
 /** 対応済みの印の角の丸み（一辺に対する割合。一辺 18 に対して 5）。 */
 private const val HANDLED_CORNER_RATIO = 5f / 18f
