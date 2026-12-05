@@ -16,7 +16,7 @@ import io.github.eightbrows.appwatch.model.AppWarning
  * スキーマは app/schemas に JSON で書き出す（版ごとの JSON をリポジトリに入れる）。
  * 表を変えるときはバージョンを上げ、移行を書くこと。列や表を足すだけなら AutoMigration でよい。
  * 記録を消して作り直す動き（fallbackToDestructiveMigration など）は使わない（記録を残すため）。
- * 移行は端末上のテスト（MigrationTestHelper）で確かめる。
+ * 移行は端末上のテスト（MigrationInstrumentedTest）で確かめる。
  *
  * 版の歴史：
  * - 1：最初の正式版（20261116-R04）

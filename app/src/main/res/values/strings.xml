@@ -265,7 +265,7 @@
     <string name="setup_widget_added">Added</string>
     <string name="setup_widget_unsupported">This home screen can\'t add widgets with a button. Press and hold an empty spot on the home screen, choose \"Widgets\", and place \"AppWatch\".</string>
 
-    <!-- 取り込んだデータ（閲覧専用の最初の画面） -->
+    <!-- 取り込んだデータの一覧 -->
     <string name="imported_title">Imported data</string>
     <string name="imported_empty">No imported data yet</string>
 
