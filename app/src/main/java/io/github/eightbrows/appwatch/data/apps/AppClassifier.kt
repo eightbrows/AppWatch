@@ -6,7 +6,7 @@ import io.github.eightbrows.appwatch.model.InstallSource
 import io.github.eightbrows.appwatch.model.InstalledApp
 
 /**
- * 種類・入手元・警告の判定（仕様書 4章）。Android の API を使わない純粋な関数だけを置く。
+ * 種類・入手元・警告の判定。Android の API を使わない純粋な関数だけを置く。
  * 「署名が変わった」「再インストール」は記録と比べないと分からないので、ここでは判定しない。
  */
 object AppClassifier {
@@ -30,7 +30,7 @@ object AppClassifier {
     }
 
     /**
-     * 端末の情報だけで決まる警告（Google Play 以外、入手元が分からない、開発用の署名）。仕様書 4章。
+     * 端末の情報だけで決まる警告（Google Play 以外、入手元が分からない、開発用の署名）。
      * - 入手元の警告は「後から導入」のアプリにだけ付ける（プリインストールやシステムは入手元が取れないのが普通）。
      * - 開発用の署名は、種類で区別せずに付ける。
      * 「署名が変わった」「再インストール」は記録と比べて決める（ChangeDetector）。こちらも種類で区別しない。

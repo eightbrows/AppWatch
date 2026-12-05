@@ -1,6 +1,6 @@
 package io.github.eightbrows.appwatch.model
 
-/** 一覧に出す管理者メモの決まり（仕様書 6章）。 */
+/** 一覧に出す管理者メモの決まり。 */
 object AdminMemo {
 
     /**

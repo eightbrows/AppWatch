@@ -180,7 +180,7 @@
     <string name="settings_license_desc">This app: Apache-2.0 · Components</string>
     <string name="settings_website">Website</string>
 
-    <!-- ホーム画面のウィジェット（仕様書 6章） -->
+    <!-- ホーム画面のウィジェット -->
     <string name="widget_description">Shows one important notice, such as apps that need review</string>
     <!-- 日時の書式（ウィジェット用。java.time.format.DateTimeFormatter の形式） -->
     <string name="format_widget_date_time">EEE M/d H:mm</string>
@@ -220,7 +220,7 @@
     <string name="widget_setup_title_short">Setup needed</string>
     <string name="widget_clear_title_short">No apps to review</string>
 
-    <!-- 初回設定（仕様書 6章、画面サンプル 15_initial_setup.png） -->
+    <!-- 初回設定（画面サンプル 15_initial_setup.png） -->
     <string name="setup_progress">Setup  %1$d / %2$d</string>
     <string name="setup_welcome_title">Welcome to\nAppWatch</string>
     <string name="setup_welcome_body">AppWatch regularly records the apps on this device and helps remove ones that aren\'t needed. Your helper does the setup.</string>
@@ -537,7 +537,7 @@
     <string name="notice_pre_registered">Registered %1$s as \"Caution\"</string>
     <string name="notice_unregistered">Removed the registration of %1$s</string>
 
-    <!-- 履歴と比較（仕様書 6章、09_history_compare.png） -->
+    <!-- 履歴と比較（09_history_compare.png） -->
     <string name="history_from_label">From</string>
     <string name="history_to_label">To</string>
     <string name="history_choose_period">Choose a period</string>
@@ -602,7 +602,7 @@
     <string name="history_type_quick_removed">Installed &amp; removed</string>
     <string name="history_quick_range">Between %1$s</string>
 
-    <!-- データの切り替え・閲覧中（仕様書 7章、13_app_status_viewing.png） -->
+    <!-- データの切り替え・閲覧中（13_app_status_viewing.png） -->
     <string name="data_this_device">This device</string>
     <string name="data_label">Data:</string>
     <string name="data_switch">Switch data</string>

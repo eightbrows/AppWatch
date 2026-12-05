@@ -193,7 +193,7 @@ class ChangeDetectorTest {
         assertEquals("1.1", change.versionName)
         assertEquals(1L, change.oldVersionCode)
         assertEquals(2L, change.versionCode)
-        // アップデートでは確認状態を変えない（仕様書 4章）
+        // アップデートでは確認状態を変えない
         assertTrue(result.changedPolicies.isEmpty())
         assertNull(result.changedApps.single().addedAt)
     }

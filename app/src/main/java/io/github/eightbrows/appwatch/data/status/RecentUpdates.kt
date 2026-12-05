@@ -15,7 +15,7 @@ sealed interface UpdateGroup {
 }
 
 /**
- * 確認状態の画面の「最近の更新」のタブ（仕様書 6章）。Android を使わない純粋な関数だけを置く。
+ * 確認状態の画面の「最近の更新」のタブ。Android を使わない純粋な関数だけを置く。
  * 更新の日時は、Android の「最終更新日時」（lastUpdateTime）と「最初に入った日時」（firstInstallTime）。
  */
 object RecentUpdates {

@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 
 /**
- * 選択中のデータ（仕様書 7章）。確認状態・履歴と比較・アプリの詳細で共通にする。
+ * 選択中のデータ。確認状態・履歴と比較・アプリの詳細で共通にする。
  * 選択は DataStore に保存し、選んでいたデータが削除されたら [DatasetSelector] の決まりで戻す。
  */
 class DataSelector(

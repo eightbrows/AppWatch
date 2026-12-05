@@ -49,7 +49,7 @@ sealed interface UninstallEvent {
 }
 
 /**
- * アプリの削除（仕様書 6章）。本アプリの確認のダイアログの後に呼ぶ。
+ * アプリの削除。本アプリの確認のダイアログの後に呼ぶ。
  * PackageInstaller.uninstall で削除を頼み、結果を [UninstallResultReceiver] で受け取る。
  * 本アプリは REQUEST_DELETE_PACKAGES しか持たないので、Android が毎回確認を出す（省けない）。
  * Android 8〜14 で同じ動きになる（確認が要ると [UninstallEvent.Confirm] が届く）。

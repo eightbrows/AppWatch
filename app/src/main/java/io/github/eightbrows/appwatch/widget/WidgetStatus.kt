@@ -4,7 +4,7 @@ import io.github.eightbrows.appwatch.model.AppSummary
 import io.github.eightbrows.appwatch.model.ReviewStatus
 import io.github.eightbrows.appwatch.ui.top.TopLists
 
-/** ウィジェットに出す状態（仕様書 6章の表の順＝優先度の高い順）。 */
+/** ウィジェットに出す状態（優先度の高い順）。 */
 enum class WidgetStatus {
     /** 1. 要注意のアプリ n件（赤） */
     CAUTION_APPS,
@@ -52,7 +52,7 @@ object WidgetStatusDecider {
 
     /**
      * 優先度の高い順に、当てはまる最初の1つを選ぶ。
-     * 初回設定が終わっていないときは、チェックを行わない（仕様書 6章）ので他の状態は判定できず、
+     * 初回設定が終わっていないときは、チェックを行わないので他の状態は判定できず、
      * 常に「管理者に初期設定を依頼して下さい」を出す。
      */
     fun decide(input: WidgetInput): WidgetState {
@@ -73,7 +73,7 @@ object WidgetStatusDecider {
     }
 
     /**
-     * 「停止」は、最終チェックがチェック間隔の3倍より前のとき（仕様書 6章）。
+     * 「停止」は、最終チェックがチェック間隔の3倍より前のとき。
      * まだ一度もチェックしていない（null）ときは、比べるものがないので停止とはしない。
      */
     fun isStopped(lastCheckAt: Long?, now: Long, checkIntervalMinutes: Int): Boolean {

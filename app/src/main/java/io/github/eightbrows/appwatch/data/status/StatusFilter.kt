@@ -5,7 +5,7 @@ import io.github.eightbrows.appwatch.model.AppWarning
 import io.github.eightbrows.appwatch.model.InstallSource
 import io.github.eightbrows.appwatch.model.ReviewStatus
 
-// アプリの確認状態の画面の絞り込み（仕様書 6章）。親子の関係があるツリーで、Android を使わない純粋な関数だけを置く。
+// アプリの確認状態の画面の絞り込み。親子の関係があるツリーで、Android を使わない純粋な関数だけを置く。
 //
 //   確認状態：未確認／要注意（対応待ち／対応済み）／問題なし（すべてのアプリに効く。ツリーの外）
 //   導入済
@@ -84,7 +84,7 @@ object StatusFilter {
 
     val ALL: Set<FilterItem> = FilterItem.entries.toSet()
 
-    /** 初期値でオフの項目：「システム」だけ（仕様書 6章）。 */
+    /** 初期値でオフの項目：「システム」だけ。 */
     val DEFAULT_OFF: Set<FilterItem> = setOf(FilterItem.KIND_SYSTEM)
 
     val DEFAULT_ENABLED: Set<FilterItem> = ALL - DEFAULT_OFF

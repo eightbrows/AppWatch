@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
 /**
- * ウィジェットの文字を、アプリで選んだ言語で作る（仕様書 6章。Android 12 以下も）。
+ * ウィジェットの文字を、アプリで選んだ言語で作る（Android 12 以下も）。
  * ウィジェットはアプリの画面（AppCompatActivity）の外で作られるので、AppCompatDelegate.getApplicationLocales() は
  * Android 12 以下では空のことがある。そのため、保存されている言語を LocaleManagerCompat で読み、その言語の Context を作る。
  * 「システムに従う」（保存なし）なら、そのままの Context（端末の言語）を使う。

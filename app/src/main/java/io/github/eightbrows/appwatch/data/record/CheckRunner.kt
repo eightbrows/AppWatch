@@ -29,7 +29,7 @@ interface CheckRecorder {
 }
 
 /**
- * 前回のチェックから変化したパッケージの問い合わせ（A、仕様書 5章）。Android の部分は data.apps の ChangedPackagesReader。
+ * 前回のチェックから変化したパッケージの問い合わせ（A）。Android の部分は data.apps の ChangedPackagesReader。
  * [read] はチェックの直前に呼び、記録が済んだら [commit] で次の問い合わせの番号を保存する（記録に失敗したら保存しない）。
  */
 interface ChangedPackagesSource {
@@ -83,7 +83,7 @@ sealed interface CheckOutcome {
 }
 
 /**
- * チェックを動かす（仕様書 5章）。アプリ全体で1つだけ持つ。
+ * チェックを動かす。アプリ全体で1つだけ持つ。
  * - 同時に2回は動かない（動いている間に頼まれたら省略する）
  * - 直前1分以内にチェック済みなら省略する（[force] のときを除く）
  * - 一覧の取得は裏のスレッドで行う

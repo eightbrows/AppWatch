@@ -114,7 +114,7 @@ import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 
 /**
- * 履歴と比較（管理者）。画面サンプル 09_history_compare.png、仕様書 6章。
+ * 履歴と比較（管理者）。画面サンプル 09_history_compare.png。
  * 期間内に記録された端末の変化を、新しい順に1件ずつ出す。行を押すとアプリの詳細（管理者）を開く。
  */
 @Composable
@@ -129,7 +129,7 @@ fun HistoryRoute(
     val selection by remember { controller.selection }.collectAsState(initial = null)
     val zone = remember { ZoneId.systemDefault() }
     val viewing = selection?.selected?.takeIf { !it.isLocal }
-    // 取り込んだデータでは、「今日」の代わりにファイルの書き出し日を使う（仕様書 7章）
+    // 取り込んだデータでは、「今日」の代わりにファイルの書き出し日を使う
     val today = viewing?.exportedAt?.let { Instant.ofEpochMilli(it).atZone(zone).toLocalDate() } ?: LocalDate.now(zone)
     val previousExportDate = viewing?.previousExportedAt?.let { Instant.ofEpochMilli(it).atZone(zone).toLocalDate() }
 
@@ -746,7 +746,7 @@ private val ChangeType.isSafeSide: Boolean
     get() = this == ChangeType.REMOVED || this == ChangeType.DISABLED
 
 /**
- * 変化の種類ごとの色（言葉の札と、アイコンの右下の印）。色の意味は仕様書 6章の「札の色の意味」のとおり：
+ * 変化の種類ごとの色（言葉の札と、アイコンの右下の印）。色の意味は仕様書の「色の意味」のとおり：
  * 青＝入った・変わった（追加・更新・有効化）、濃い灰色＋緑の印＝安全側（削除・無効化）、
  * オレンジ＝注意して見てほしい（署名が変わった・入れてすぐ消した）、灰色＝その他（初期化）。
  */

@@ -24,7 +24,7 @@ enum class WidgetMark {
     CHECK,
 }
 
-/** 状態ごとの色と印の選び方（仕様書 6章のウィジェットの表）。Android を使わない純粋な関数。 */
+/** 状態ごとの色と印の選び方。Android を使わない純粋な関数。 */
 object WidgetLook {
 
     fun toneOf(status: WidgetStatus): WidgetTone = when (status) {

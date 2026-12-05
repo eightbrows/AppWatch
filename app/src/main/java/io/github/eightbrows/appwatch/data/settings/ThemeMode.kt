@@ -2,7 +2,7 @@ package io.github.eightbrows.appwatch.data.settings
 
 import android.os.Build
 
-/** テーマ（仕様書 6章「表示」）。 */
+/** テーマ。 */
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
 
 /**

@@ -10,7 +10,7 @@ import io.github.eightbrows.appwatch.model.AppWarning
 import io.github.eightbrows.appwatch.model.InstallSource
 import io.github.eightbrows.appwatch.model.ReviewStatus
 
-// アプリの確認状態の画面（仕様書 6章）で使う形と処理。Android と Room を使わない純粋な関数だけを置く。
+// アプリの確認状態の画面で使う形と処理。Android と Room を使わない純粋な関数だけを置く。
 
 /**
  * 確認状態の画面の1行。端末にあるアプリと、端末にないが確認状態・管理者メモ・事前登録が残っているアプリ。
@@ -183,7 +183,7 @@ object AppStatusRules {
     data class BulkOkPlan(val targets: List<String>, val skippedWithWarnings: Int)
 
     /**
-     * まとめて「問題なし」にする対象を選ぶ（仕様書 4章：警告のあるアプリは一括操作で「問題なし」にしない）。
+     * まとめて「問題なし」にする対象を選ぶ（警告のあるアプリは一括操作で「問題なし」にしない）。
      * すでに「問題なし」のアプリは対象にも、変えなかった件数にも入れない。
      */
     fun bulkOkPlan(selected: List<AppStatusEntry>): BulkOkPlan {

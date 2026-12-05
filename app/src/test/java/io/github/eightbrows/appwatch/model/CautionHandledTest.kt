@@ -22,7 +22,7 @@ import org.junit.Test
 import java.time.LocalDateTime
 
 /**
- * 4つ目の確認状態「要注意（対応済み）」の決まり（仕様書 4章・6章）。
+ * 4つ目の確認状態「要注意（対応済み）」の決まり。
  * 確認状態の画面・絞り込み・トップの「すべて」では要注意として扱い、トップの「確認が必要」・ウィジェット・件数には数えない。
  */
 class CautionHandledTest {

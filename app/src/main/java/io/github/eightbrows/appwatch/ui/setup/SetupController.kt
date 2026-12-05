@@ -45,7 +45,7 @@ class SetupController(context: Context) {
 
     /**
      * チェックを付けた項目の「未確認」のアプリを、まとめて「問題なし」にする。
-     * 通常の確認状態の変更と同じく、変更前の値を持つ変化として1つの操作の番号で記録する（仕様書 8章）。
+     * 通常の確認状態の変更と同じく、変更前の値を持つ変化として1つの操作の番号で記録する。
      */
     suspend fun markOk(checked: Set<SetupCategory>): Int {
         val targets = SetupSelection.targets(presentApps(), checked)

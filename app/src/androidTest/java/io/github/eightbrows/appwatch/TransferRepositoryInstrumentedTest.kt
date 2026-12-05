@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
@@ -32,6 +33,7 @@ import org.junit.runner.RunWith
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.time.ZoneOffset
+import java.util.zip.GZIPInputStream
 
 /**
  * 書き出し・取り込み（閲覧のみ）・取り込んだデータの削除・復元を、メモリ上のデータベースで確かめる。
@@ -258,6 +260,39 @@ class TransferRepositoryInstrumentedTest {
         assertEquals(exported.content.policies, db.transferDao().getPolicies(id))
         assertEquals(exported.content.current, db.transferDao().getCurrent(id))
         assertEquals(exported.content.events.map { it.copy(id = 0) }, db.transferDao().getEvents(id).map { it.copy(id = 0) })
+    }
+
+    /** 仕様書『ファイルとデータの決まり』：書き出しには、取り込んだデータと言語の設定を入れない。 */
+    @Test
+    fun export_leavesOutImportedData_andLanguage() = runBlocking {
+        val localRecords = records(db, "Emulator")
+        localRecords.record(listOf(app("local.app")), now)
+        val repo = transfer(db, localRecords, "Emulator")
+        // 別の端末のデータを取り込んだ状態にする
+        val other = otherDeviceFile()
+        repo.importForViewing(other, "端末A")
+        assertEquals(1, repo.getImported().size)
+
+        val exported = repo.buildExport(settings, now)
+        // 中身はこの端末のデータだけ
+        assertEquals(localRecords.localDatasetId(), exported.device.id)
+        val content = exported.content
+        val packages = (content.baseline.map { it.packageName } + content.current.map { it.packageName } +
+            content.events.map { it.packageName } + content.policies.map { it.packageName }).toSet()
+        assertEquals(setOf("local.app"), packages)
+
+        // ファイルの JSON にも、取り込んだ端末・そのアプリ・言語の設定が入っていない
+        val bytes = ByteArrayOutputStream().also { AppWatchFileCodec.write(exported, it) }.toByteArray()
+        val json = GZIPInputStream(ByteArrayInputStream(bytes)).reader(Charsets.UTF_8).readText()
+        assertTrue(json.contains("local.app"))
+        assertFalse(json.contains(other.device.id))
+        assertFalse(json.contains("a.one"))
+        assertFalse(json.contains("a.two"))
+        assertFalse(json.contains("端末A"))
+        assertFalse(json.contains("language"))
+        assertFalse(json.contains("locale"))
+        // 設定はチェック間隔とテーマだけ
+        assertTrue(json.contains("\"settings\":{\"check_interval_minutes\":60,\"theme_mode\":\"DARK\"}"))
     }
 
     private companion object {

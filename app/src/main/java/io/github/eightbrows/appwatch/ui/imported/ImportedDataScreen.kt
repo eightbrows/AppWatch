@@ -61,7 +61,7 @@ import io.github.eightbrows.appwatch.ui.transfer.TransferNotice
 import io.github.eightbrows.appwatch.ui.transfer.rememberImportFlow
 import kotlinx.coroutines.launch
 
-/** 取り込んだデータ（12_imported_data.png、仕様書 7章）。設定メニューと、ファイルを開いたときの取り込みの後から開く。 */
+/** 取り込んだデータ（12_imported_data.png）。設定メニューと、ファイルを開いたときの取り込みの後から開く。 */
 @Composable
 fun ImportedDataRoute(
     controller: TransferController,

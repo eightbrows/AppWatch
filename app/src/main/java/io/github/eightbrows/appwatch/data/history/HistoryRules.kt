@@ -9,7 +9,7 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
-// 履歴と比較（仕様書 6章）の計算。Android を使わない純粋な関数だけを置く。
+// 履歴と比較の計算。Android を使わない純粋な関数だけを置く。
 // 期間は日付で持ち、比較元はその日の 0:00、比較先はその日の終わりまでを含める（端末の時間帯で）。
 
 /** 件数ボタンの種類。有効化は「無効化」に、入れてすぐ消したは「削除」に含める。初期化は件数ボタンに含めない。 */

@@ -2,13 +2,13 @@ package io.github.eightbrows.appwatch.model
 
 import java.time.LocalDateTime
 
-/** 種類（仕様書 4章）。 */
+/** 種類。 */
 enum class AppKind { USER_INSTALLED, PREINSTALLED, SYSTEM }
 
-/** 入手元（仕様書 4章）。 */
+/** 入手元。 */
 enum class InstallSource { GOOGLE_PLAY, OTHER, UNKNOWN }
 
-/** 警告（仕様書 4章）。自動で判定する。 */
+/** 警告。自動で判定する。 */
 enum class AppWarning {
     NOT_FROM_PLAY, UNKNOWN_SOURCE, DEBUG_SIGNATURE, SIGNATURE_CHANGED, REINSTALLED;
 
@@ -17,7 +17,7 @@ enum class AppWarning {
 }
 
 /**
- * 確認状態（仕様書 4章）。管理者が設定する。保存・書き出しは名前で行う（名前は変えない）。
+ * 確認状態（仕様書『ファイルとデータの決まり』）。管理者が設定する。保存・書き出しは名前で行う（名前は変えない）。
  * - [CAUTION]：要注意（対応待ち）。削除してほしい、まだ済んでいない
  * - [CAUTION_HANDLED]：要注意（対応済み）。要注意だが、管理者が確かめて対応が済んだ（残すことにした、など）
  */
@@ -81,7 +81,7 @@ data class AppSummary(
 )
 
 /**
- * 「要注意」の件数の決まり（仕様書 4章）。トップの「要注意」・ウィジェットの赤・設定メニューと取り込みの件数で数える。
+ * 「要注意」の件数の決まり。トップの「要注意」・ウィジェットの赤・設定メニューと取り込みの件数で数える。
  * 数えるのは、要注意（対応待ち）で有効なアプリだけ。要注意（対応済み）と、要注意で無効のアプリは、
  * 対応が済んだものとして数えない（確認状態はそのまま）。種類（後から導入・プリインストール・システム）では区別しない。
  */
@@ -93,7 +93,7 @@ object CautionRule {
         status == ReviewStatus.CAUTION_HANDLED || (status == ReviewStatus.CAUTION && !isEnabled)
 }
 
-/** アプリを消すときに開く画面（仕様書 6章）。 */
+/** アプリを消すときに開く画面。 */
 enum class RemoveAction {
     /** Android のアンインストール画面 */
     UNINSTALL,

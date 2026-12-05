@@ -100,7 +100,7 @@ class TopListsTest {
 
     @Test
     fun unconfirmed_includesEveryKind() {
-        // 仕様書 6章：未確認のアプリは、後から導入・プリインストール・システムの区別なく「まだ確認していないアプリ」に出す
+        // 未確認のアプリは、後から導入・プリインストール・システムの区別なく「まだ確認していないアプリ」に出す
         val lists = TopLists.from(
             listOf(
                 app("user", day = 3),
@@ -174,7 +174,7 @@ class TopListsTest {
 
     @Test
     fun signatureChangedApp_isCardUntilOk() {
-        // 仕様書 6章：署名が変わって「未確認」に戻ったアプリは、新しくなくてもカード（オレンジ枠）
+        // 署名が変わって「未確認」に戻ったアプリは、新しくなくてもカード（オレンジ枠）
         val sig = app("sig", warnings = setOf(AppWarning.SIGNATURE_CHANGED))
         val lists = TopLists.from(listOf(sig))
         assertEquals(listOf("sig"), lists.cards.map { it.packageName })

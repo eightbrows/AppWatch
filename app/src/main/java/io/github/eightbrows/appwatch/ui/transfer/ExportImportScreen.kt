@@ -57,7 +57,7 @@ import java.util.Locale
 import kotlin.math.ceil
 
 /**
- * 書き出し・取り込み（管理者）。画面サンプル 10_export_import.png、仕様書 7章。
+ * 書き出し・取り込み（管理者）。画面サンプル 10_export_import.png。
  * @param openUri ファイルアプリなどから開いたファイル。読んだら [onOpenUriConsumed] を呼ぶ
  */
 @Composable

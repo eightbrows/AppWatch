@@ -3,7 +3,7 @@ package io.github.eightbrows.appwatch.widget
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** ウィジェットの状態ごとの色と印（ステップ20、仕様書 6章のウィジェットの表）。 */
+/** ウィジェットの状態ごとの色と印（ステップ20）。 */
 class WidgetLookTest {
 
     @Test

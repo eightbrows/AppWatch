@@ -20,7 +20,7 @@ data class ImportOutcome(val datasetId: String, val name: String, val replaced: 
 data class RestoreOutcome(val localDatasetId: String, val newlyFound: List<String>)
 
 /**
- * 書き出し・取り込み・復元のデータベースの処理（仕様書 7章）。
+ * 書き出し・取り込み・復元のデータベースの処理（仕様書『ファイルとデータの決まり』）。
  * 置き換えはどれも1つのトランザクションで行い、途中で失敗したら元のデータのままにする。
  */
 class TransferRepository(

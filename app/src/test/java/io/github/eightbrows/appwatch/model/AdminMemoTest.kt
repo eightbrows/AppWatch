@@ -4,7 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-/** 一覧に1行で出す管理者メモの1行目（仕様書 6章）。 */
+/** 一覧に1行で出す管理者メモの1行目。 */
 class AdminMemoTest {
 
     @Test

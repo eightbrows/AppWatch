@@ -83,7 +83,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 
-// アプリの確認状態の画面の絞り込み（仕様書 6章）：検索の右の「絞り込み」ボタン、一覧の上の条件の1行、下から出す絞り込みの画面。
+// アプリの確認状態の画面の絞り込み：検索の右の「絞り込み」ボタン、一覧の上の条件の1行、下から出す絞り込みの画面。
 
 /** 検索の右の「絞り込み」ボタン。初期値と違う条件の数を小さな丸の数字で出す（0なら出さない）。 */
 @Composable

@@ -3,7 +3,7 @@ package io.github.eightbrows.appwatch.data.settings
 import androidx.annotation.StringRes
 import io.github.eightbrows.appwatch.R
 
-/** チェック間隔の選択肢（仕様書 5章）。DataStore には分で保存する。 */
+/** チェック間隔の選択肢。DataStore には分で保存する。 */
 enum class CheckInterval(val minutes: Int, @param:StringRes val labelRes: Int) {
     MINUTES_30(30, R.string.check_interval_30m),
     HOURS_1(60, R.string.check_interval_1h),

@@ -1,6 +1,6 @@
 package io.github.eightbrows.appwatch.data.status
 
-// 注意アプリの事前登録（仕様書 6章）で、入力や共有の文面からパッケージ名・アプリ名を取り出す。
+// 注意アプリの事前登録で、入力や共有の文面からパッケージ名・アプリ名を取り出す。
 // Android を使わない純粋な関数だけを置く。
 
 object ShareParser {
@@ -24,7 +24,7 @@ object ShareParser {
     fun findUrl(text: String): String? = (PLAY_URL.find(text) ?: MARKET_URL.find(text))?.value
 
     /**
-     * 入力や共有の文面からパッケージ名を取り出す（仕様書 6章の3つの形）。
+     * 入力や共有の文面からパッケージ名を取り出す（3つの形）。
      * - `https://play.google.com/store/apps/details?id=…`（文面の途中にあってもよい。他の項目が付いていてもよい）
      * - `market://details?id=…`
      * - パッケージ名だけ

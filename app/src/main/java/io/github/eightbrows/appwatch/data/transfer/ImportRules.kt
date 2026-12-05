@@ -12,7 +12,7 @@ import io.github.eightbrows.appwatch.model.InstalledApp
 import java.time.Instant
 import java.time.ZoneId
 
-// 取り込み・復元・データの切り替えの決まり（仕様書 7章）。Android を使わない。
+// 取り込み・復元・データの切り替えの決まり（仕様書『ファイルとデータの決まり』）。Android を使わない。
 
 /** 取り込んだデータ1件（dataset の種類＝取り込み）。 */
 data class ImportedDataset(

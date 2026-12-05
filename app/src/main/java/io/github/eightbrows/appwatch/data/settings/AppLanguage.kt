@@ -4,7 +4,7 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
 
 /**
- * 言語（仕様書 6章「表示」）。
+ * 言語。
  * AppCompat のアプリ別言語で切り替える。Android 13 以降は OS が、12 以下は AppCompat が保存する。
  * 切り替えると Activity が作り直され、すぐに反映される。
  */

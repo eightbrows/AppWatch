@@ -188,7 +188,7 @@ class RecordRepositoryInstrumentedTest {
         repo.setReviewStatus(listOf("qr"), ReviewStatus.OK)
 
         val after = repo.observePresentApps().first().single()
-        assertFalse(AppWarning.REINSTALLED in after.warnings) // 仕様書 4章：「問題なし」で消す
+        assertFalse(AppWarning.REINSTALLED in after.warnings) // 「問題なし」で消す
         assertFalse(AppWarning.SIGNATURE_CHANGED in after.warnings)
         assertTrue(AppWarning.NOT_FROM_PLAY in after.warnings) // 端末の情報の警告は残る
         assertTrue(TopLists.from(listOf(after)).cards.isEmpty())

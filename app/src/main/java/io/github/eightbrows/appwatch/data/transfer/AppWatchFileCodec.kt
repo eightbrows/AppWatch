@@ -15,7 +15,7 @@ import java.util.zip.GZIPInputStream
 import java.util.zip.GZIPOutputStream
 
 /**
- * 書き出しファイルの読み書き（仕様書 7章）。JSON を gzip で圧縮する。
+ * 書き出しファイルの読み書き（仕様書『ファイルとデータの決まり』）。JSON を gzip で圧縮する。
  * JSON は Android 標準の android.util.JsonReader／JsonWriter で順に流して読み書きする（全体を一度に文字にしない）。
  * 行の変換・先頭の項目の判断・中身の確かめは [FileRows]（単体テストできる部分）。往復は端末上のテストで確かめる。
  *

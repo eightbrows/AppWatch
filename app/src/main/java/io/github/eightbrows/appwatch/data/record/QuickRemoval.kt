@@ -3,7 +3,7 @@ package io.github.eightbrows.appwatch.data.record
 import io.github.eightbrows.appwatch.model.AppKind
 import io.github.eightbrows.appwatch.model.InstallSource
 
-// 「入れてすぐ消した」アプリ（チェックとチェックの間に入って消えたアプリ）の決まり（仕様書 5章）。
+// 「入れてすぐ消した」アプリ（チェックとチェックの間に入って消えたアプリ）の決まり。
 // Android と Room を使わない純粋な関数だけを置く。
 //
 // 拾い方は2つ。

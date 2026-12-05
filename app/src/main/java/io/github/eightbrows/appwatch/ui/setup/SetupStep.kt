@@ -1,6 +1,6 @@
 package io.github.eightbrows.appwatch.ui.setup
 
-/** 初回設定の画面の並び（仕様書 6章）。Android を使わないので単体テストできる。 */
+/** 初回設定の画面の並び。Android を使わないので単体テストできる。 */
 enum class SetupStep {
     /** 1 見守りを続けるための設定（上に「アプリ見守当番へようこそ」の見出し） */
     SETTINGS,

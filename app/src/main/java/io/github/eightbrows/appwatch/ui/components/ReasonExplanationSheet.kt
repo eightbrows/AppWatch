@@ -42,7 +42,7 @@ import io.github.eightbrows.appwatch.ui.theme.AppWatchTheme
 import kotlinx.coroutines.launch
 
 /**
- * 注意の説明（下から出る画面、仕様書 6章「注意の説明」）。
+ * 注意の説明（下から出る画面）。
  * 6つの注意をいつも同じ順で並べ、[applying]（札に出している理由）に当てはまるものだけにチェックと色を付ける。
  * 入りきらないときは注意の一覧がスクロールする。「閉じる」はいつも見える。
  */

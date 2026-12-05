@@ -4,7 +4,7 @@ import io.github.eightbrows.appwatch.model.InstalledApp
 import io.github.eightbrows.appwatch.model.ReviewStatus
 
 /**
- * 前回の記録と今回の取得を比べて、変化を作る（仕様書 5章）。Android と Room を使わない純粋な関数だけを置く。
+ * 前回の記録と今回の取得を比べて、変化を作る。Android と Room を使わない純粋な関数だけを置く。
  */
 object ChangeDetector {
 
@@ -95,7 +95,7 @@ object ChangeDetector {
     }
 
     /**
-     * 事前登録したアプリが実際に入ったら、仮のアプリ名を端末上の名前で上書きする（仕様書 6章）。
+     * 事前登録したアプリが実際に入ったら、仮のアプリ名を端末上の名前で上書きする。
      * 確認状態（要注意）と管理者メモはそのまま。
      */
     private fun renameProvisional(
@@ -163,7 +163,7 @@ object ChangeDetector {
     }
 
     /**
-     * 署名が変わったアプリの確認状態を戻す（仕様書 4章）：「問題なし」は「未確認」に、「要注意（対応済み）」は
+     * 署名が変わったアプリの確認状態を戻す：「問題なし」は「未確認」に、「要注意（対応済み）」は
      * 「要注意（対応待ち）」に。要注意（対応待ち）・未確認はそのまま。
      */
     private fun resetStatusForSignatureChange(
@@ -180,7 +180,7 @@ object ChangeDetector {
         return statusReset(app, policy, newStatus, now, StatusChangeReason.SIGNATURE_CHANGED)
     }
 
-    /** 削除したアプリがまた入った時、「要注意（対応済み）」を「要注意（対応待ち）」に戻す（仕様書 4章）。ほかはそのまま。 */
+    /** 削除したアプリがまた入った時、「要注意（対応済み）」を「要注意（対応待ち）」に戻す。ほかはそのまま。 */
     private fun reopenHandledCaution(
         app: InstalledApp,
         policies: Map<String, PolicyState>,

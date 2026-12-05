@@ -69,7 +69,7 @@ import kotlinx.coroutines.launch
 data class SharedText(val text: String, val subject: String?, val id: Long)
 
 /**
- * 注意アプリの事前登録（管理者）。画面サンプル 08_pre_register.png、仕様書 6章。
+ * 注意アプリの事前登録（管理者）。画面サンプル 08_pre_register.png。
  * 共有で開いたときは、その文面から URL（パッケージ名）とアプリ名を入れる。
  */
 @Composable

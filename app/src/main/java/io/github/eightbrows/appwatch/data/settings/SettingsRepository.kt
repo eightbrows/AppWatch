@@ -22,7 +22,7 @@ internal const val SETTINGS_DATASTORE_NAME = "settings"
 private val Context.settingsDataStore: DataStore<Preferences> by preferencesDataStore(name = SETTINGS_DATASTORE_NAME)
 
 /**
- * 設定値（DataStore、仕様書 8章）。
+ * 設定値（DataStore）。
  * 言語は AppCompat のアプリ別言語の仕組みが保存するため、ここでは持たない（AppLanguage.kt）。
  */
 class SettingsRepository(context: Context) {
@@ -39,7 +39,7 @@ class SettingsRepository(context: Context) {
         dataStore.edit { it[KEY_THEME_MODE] = mode.name }
     }
 
-    /** チェック間隔（分）。[CHECK_INTERVALS] のどれか（仕様書 5章）。保存されていなければ初期値（12時間）。 */
+    /** チェック間隔（分）。[CHECK_INTERVALS] のどれか。保存されていなければ初期値（12時間）。 */
     val checkIntervalMinutes: Flow<Int> = dataStore.data
         .map { prefs -> prefs[KEY_CHECK_INTERVAL]?.takeIf { it in CHECK_INTERVALS } ?: DEFAULT_CHECK_INTERVAL }
         .distinctUntilChanged()
@@ -94,7 +94,7 @@ class SettingsRepository(context: Context) {
         dataStore.edit { prefs -> prefs[KEY_STATUS_FILTER_OFF] = StatusFilter.savedNames(enabled) }
     }
 
-    /** 選択中のデータの番号（仕様書 7章）。保存がなければ null（「この端末」）。 */
+    /** 選択中のデータの番号。保存がなければ null（「この端末」）。 */
     val selectedDatasetId: Flow<String?> = dataStore.data
         .map { prefs -> prefs[KEY_SELECTED_DATASET] }
         .distinctUntilChanged()

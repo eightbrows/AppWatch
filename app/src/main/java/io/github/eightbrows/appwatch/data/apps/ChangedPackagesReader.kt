@@ -12,7 +12,7 @@ import io.github.eightbrows.appwatch.data.record.StaticLibrary
 import io.github.eightbrows.appwatch.data.settings.SettingsRepository
 
 /**
- * 前回のチェックから変化したパッケージを Android に問い合わせる（入れてすぐ消したアプリを拾う A、仕様書 5章）。
+ * 前回のチェックから変化したパッケージを Android に問い合わせる（入れてすぐ消したアプリを拾う A）。
  * PackageManager.getChangedPackages（Android 8 から）を使う。番号は起動ごとに 0 から始まるので、
  * 起動回数（Settings.Global.BOOT_COUNT）と組で DataStore に覚え、起動回数が変わっていたら 0 から問い合わせる。
  * 初めて（覚えた番号がない）・起動回数が読めない時は、今の番号だけ覚えて、次のチェックから使う。

@@ -133,7 +133,7 @@ import java.util.Locale
 private enum class StatusTab { BY_STATUS, RECENT }
 
 /**
- * アプリの確認状態（管理者）。画面サンプル 06_app_status.png、仕様書 6章。
+ * アプリの確認状態（管理者）。画面サンプル 06_app_status.png。
  * 変更のたびに「元に戻す」付きのお知らせを出す。元に戻せるのはお知らせが出ている間だけ。
  */
 @Composable

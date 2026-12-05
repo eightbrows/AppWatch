@@ -63,7 +63,7 @@ import io.github.eightbrows.appwatch.ui.theme.AppWatchTheme
 import kotlinx.coroutines.launch
 
 /**
- * 初回設定（仕様書 6章、画面サンプル 15_initial_setup.png）。3つの画面（[SetupStep]）。
+ * 初回設定（画面サンプル 15_initial_setup.png）。3つの画面（[SetupStep]）。
  * 戻る操作で前の画面へ。最初の画面で戻るとアプリを閉じる（この画面が最初の画面なので）。
  *
  * @param resumeCount アプリに戻ってくるたびに増える数。設定画面から戻ったときに状態を読み直すのに使う

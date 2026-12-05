@@ -97,7 +97,7 @@ data class SettingsMenuActions(
 private enum class MenuDialog { NONE, CHECK_INTERVAL, UNUSED_GUIDE }
 
 /**
- * 設定メニュー（管理者）。画面サンプル 05_settings_menu.png、仕様書 6章「設定メニュー」。
+ * 設定メニュー（管理者）。画面サンプル 05_settings_menu.png。
  *
  * @param unusedAppHint 未使用アプリの一時停止の設定画面で、どのスイッチを切り替えるかの案内
  */
@@ -253,7 +253,7 @@ fun SettingsMenuScreen(
                         okText = stringResource(R.string.state_configured),
                         onClick = actions.onOpenBatterySettings,
                     )
-                    // 未使用アプリの一時停止は Android 11 以上の仕組み（仕様書 2章）
+                    // 未使用アプリの一時停止は Android 11 以上の仕組み
                     if (state.showsUnusedAppRestrictions) {
                         RowDivider()
                         PermissionRow(

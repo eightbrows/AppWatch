@@ -12,7 +12,7 @@ import io.github.eightbrows.appwatch.widget.AppWatchWidget
 import java.util.concurrent.TimeUnit
 
 /**
- * 定期チェック（仕様書 5章）。アプリを開いたときと同じ CheckRunner を使うので、
+ * 定期チェック。アプリを開いたときと同じ CheckRunner を使うので、
  * 同時に2回動かない・直前1分以内なら省略、もそのまま効く。チェックのあとウィジェットを更新する。
  */
 class CheckWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {

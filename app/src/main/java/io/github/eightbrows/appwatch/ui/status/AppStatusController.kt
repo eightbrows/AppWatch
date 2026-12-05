@@ -109,7 +109,7 @@ class AppStatusController(context: Context) {
         _pendingNotice.value = null
     }
 
-    /** 選んだアプリの確認状態をまとめて変える。「問題なし」では警告のあるアプリを除く（仕様書 6章）。 */
+    /** 選んだアプリの確認状態をまとめて変える。「問題なし」では警告のあるアプリを除く。 */
     suspend fun applyBulk(status: ReviewStatus, selected: List<AppStatusEntry>): StatusNotice = persist {
         if (status == ReviewStatus.OK) {
             val plan = AppStatusRules.bulkOkPlan(selected)
@@ -158,7 +158,7 @@ class AppStatusController(context: Context) {
     }
 
     /**
-     * 注意アプリの事前登録（仕様書 6章）。1つの操作として記録し、「元に戻す」付きのお知らせを返す。
+     * 注意アプリの事前登録。1つの操作として記録し、「元に戻す」付きのお知らせを返す。
      * @param displayName お知らせに出す名前（仮のアプリ名、端末上の名前、パッケージ名のどれか）
      */
     suspend fun preRegister(packageName: String, provisionalName: String, memo: String, displayName: String): StatusNotice =

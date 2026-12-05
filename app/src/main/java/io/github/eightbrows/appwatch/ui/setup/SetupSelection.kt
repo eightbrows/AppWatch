@@ -5,7 +5,7 @@ import io.github.eightbrows.appwatch.model.AppSummary
 import io.github.eightbrows.appwatch.model.InstallSource
 import io.github.eightbrows.appwatch.model.ReviewStatus
 
-/** 初回設定の2「最初のチェック」の項目（仕様書 6章の表の順）。 */
+/** 初回設定の2「最初のチェック」の項目（画面の並び順）。 */
 enum class SetupCategory {
     SYSTEM,
     PREINSTALLED,
@@ -22,7 +22,7 @@ enum class SetupCategory {
  */
 object SetupSelection {
 
-    /** 最初にチェックが付いている項目（仕様書 6章の表）。 */
+    /** 最初にチェックが付いている項目。 */
     val DEFAULT_CHECKED: Set<SetupCategory> = setOf(
         SetupCategory.SYSTEM,
         SetupCategory.PREINSTALLED,

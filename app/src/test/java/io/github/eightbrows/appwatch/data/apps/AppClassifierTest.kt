@@ -116,7 +116,7 @@ class AppClassifierTest {
             setOf(AppWarning.DEBUG_SIGNATURE),
             AppClassifier.warnings(AppKind.USER_INSTALLED, InstallSource.GOOGLE_PLAY, listOf(releaseDn, debugDn)),
         )
-        // 仕様書 4章：開発用の署名は種類で区別しない。入手元の警告はプリインストール・システムには付けない
+        // 開発用の署名は種類で区別しない。入手元の警告はプリインストール・システムには付けない
         assertEquals(
             setOf(AppWarning.DEBUG_SIGNATURE),
             AppClassifier.warnings(AppKind.SYSTEM, InstallSource.UNKNOWN, listOf(releaseDn, debugDn)),

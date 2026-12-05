@@ -173,13 +173,13 @@
     <string name="settings_license_desc">本アプリ Apache-2.0 ・ 使用部品</string>
     <string name="settings_website">公式サイト</string>
 
-    <!-- ホーム画面のウィジェット（仕様書 6章） -->
+    <!-- ホーム画面のウィジェット -->
     <string name="widget_description">確認が必要なアプリなど、大事なお知らせを1つ表示します</string>
     <!-- 日時の書式（ウィジェット用。java.time.format.DateTimeFormatter の形式） -->
     <string name="format_widget_date_time">M/d(E) H:mm</string>
     <string name="widget_last_check">最終チェック %1$s</string>
     <string name="widget_last_check_none">最終チェック —</string>
-    <!-- ウィジェットの見出しは、2行になるときに言葉の途中で改行しないよう、改行してよい所に「|」を入れる（仕様書 6章）。
+    <!-- ウィジェットの見出しは、2行になるときに言葉の途中で改行しないよう、改行してよい所に「|」を入れる。
          「|」以外の所では改行しない。表示するときに「|」は消える（WidgetText.keepWords） -->
     <plurals name="widget_caution_title">
         <item quantity="other">要注意の|アプリ %1$d件</item>
@@ -210,7 +210,7 @@
     <string name="widget_setup_title_short">初回設定が必要です</string>
     <string name="widget_clear_title_short">確認が必要なアプリなし</string>
 
-    <!-- 初回設定（仕様書 6章、画面サンプル 15_initial_setup.png） -->
+    <!-- 初回設定（画面サンプル 15_initial_setup.png） -->
     <string name="setup_progress">初回設定　%1$d / %2$d</string>
     <string name="setup_welcome_title">アプリ見守当番へ\nようこそ</string>
     <string name="setup_welcome_body">この端末のアプリを定期的に記録し、不要なアプリの削除を手伝います。設定は管理者が行います。</string>
@@ -514,7 +514,7 @@
     <string name="notice_pre_registered">「%1$s」を『要注意』として登録しました</string>
     <string name="notice_unregistered">「%1$s」の登録を解除しました</string>
 
-    <!-- 履歴と比較（仕様書 6章、09_history_compare.png） -->
+    <!-- 履歴と比較（09_history_compare.png） -->
     <string name="history_from_label">比較元（この日から）</string>
     <string name="history_to_label">比較先（この日まで）</string>
     <string name="history_choose_period">期間を選ぶ</string>
@@ -576,7 +576,7 @@
     <string name="history_type_quick_removed">入れてすぐ消した</string>
     <string name="history_quick_range">%1$s の間</string>
 
-    <!-- データの切り替え・閲覧中（仕様書 7章、13_app_status_viewing.png） -->
+    <!-- データの切り替え・閲覧中（13_app_status_viewing.png） -->
     <string name="data_this_device">この端末</string>
     <string name="data_label">データ：</string>
     <string name="data_switch">データを切り替える</string>

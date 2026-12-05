@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-   自動バックアップと機種変更時の引き継ぎ（Android 12 以上）。仕様書 9章：データベースと設定値（DataStore）を対象にする。
+   自動バックアップと機種変更時の引き継ぎ（Android 12 以上）。仕様書『ファイルとデータの決まり』：データベースと設定値（DataStore）を対象にする。
    Android 11 以下は backup_rules.xml が使われる。両方を同じ内容にしておくこと。
-   言語の設定（AppCompat が保存するファイル）は対象にしない（仕様書 8章）。
+   言語の設定（AppCompat が保存するファイル）は対象にしない（仕様書『ファイルとデータの決まり』）。
 -->
 <data-extraction-rules>
     <cloud-backup>

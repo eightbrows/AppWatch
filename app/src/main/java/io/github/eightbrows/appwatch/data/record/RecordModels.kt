@@ -50,7 +50,7 @@ data class TrackedApp(
     val removedFrom: Long? = null,
 ) {
     /**
-     * 画面に出す警告（仕様書 4章）。開発用の署名・署名が変わった・再インストールは種類で区別しない。
+     * 画面に出す警告。開発用の署名・署名が変わった・再インストールは種類で区別しない。
      * 入手元の警告は「後から導入」のアプリだけ（記録に残っていても、ほかの種類では出さない）。
      */
     val warnings: Set<AppWarning>
@@ -65,7 +65,7 @@ data class TrackedApp(
 }
 
 /**
- * 変化の種類（仕様書 5章）。確認状態・管理者メモの変更と事前登録も「元に戻す」のために変化として記録する（仕様書 8章）。
+ * 変化の種類（仕様書『ファイルとデータの決まり』。記録とファイルに名前で書く）。確認状態・管理者メモの変更と事前登録も「元に戻す」のために変化として記録する。
  */
 enum class ChangeType {
     ADDED, REMOVED, UPDATED, ENABLED, DISABLED, SIGNATURE_CHANGED, RESET, STATUS_CHANGED, MEMO_CHANGED,

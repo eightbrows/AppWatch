@@ -58,7 +58,7 @@ class AppWatchApplication : Application() {
         )
     }
 
-    /** 書き出し・取り込み・復元（仕様書 7章）。 */
+    /** 書き出し・取り込み・復元（仕様書『ファイルとデータの決まり』）。 */
     val transferRepository: TransferRepository by lazy {
         TransferRepository(db = database, records = recordRepository, environment = deviceEnvironment)
     }
@@ -72,7 +72,7 @@ class AppWatchApplication : Application() {
             scope = appScope,
             scanner = { scanner.scan().map { AppClassifier.classify(it, packageName) } },
             recorder = recordRepository,
-            // 初回設定が終わるまでは、自動のチェックを行わない（仕様書 6章）
+            // 初回設定が終わるまでは、自動のチェックを行わない
             isAutomaticCheckAllowed = { settingsRepository.setupState.first().completed },
             onRecorded = { outcome ->
                 if (BuildConfig.DEBUG) logOutcome(outcome)
